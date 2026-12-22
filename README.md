@@ -1,8 +1,32 @@
 # vLLM Ascend review skills
 
-Independent Codex skills for a model port, a focused second review and learning from a merged change. The collection covers 92 reviewer roles. Choose by changed contract. All 92 roles review the new diff from its merge base. The 60 expanded profiles include 197 additional checks with failure probes and passing controls. None of these skills speaks for a real reviewer or confers approval.
+Use these Codex skills to adapt a model, review a change or learn from a merged PR. Choose a reviewer role by the behavior your change affects. Each role reviews the diff from its merge base. No skill speaks for a real reviewer or grants approval.
 
 [Reviewer directory](reviewers.md) · [Model adaptation](skills/ascend-model-adapt/SKILL.md) · [Learn lessons](skills/learn-lessons/SKILL.md) · [Method and checks](docs/method.md)
+
+## Review analysis at a glance
+
+Each `+` marks a minimum count. The figures can grow as new reviews and skills are added.
+
+| Metric | Count |
+|---|---:|
+| **Unique PRs analyzed** | **400+** |
+| Distinct PR authors | 188+ |
+| Formal review submissions | 5,084+ |
+| Inline review comments | 4,893+ |
+| Review threads | 2,810+ |
+| Discussion comments | 5,193+ |
+| **Total review records analyzed** | **15,170+** |
+| Code owners | 88+ |
+| Active committers | 29+ |
+| Repository files mapped | 6,155+ |
+| Reviewer skills | 92+ |
+| Expanded reviewer profiles | 60+ |
+| Decision rules with a failure case and a passing control | 197+ |
+| Original inline review examples | 188+ |
+| **Total Codex skills** | **94+** |
+
+Review records include formal submissions, inline comments and discussion comments, including author replies and automation. Threads group inline comments and are counted separately. Some code owners are also committers. See the [counting method](docs/method.md#sample-and-attribution) for details.
 
 ## Install
 
