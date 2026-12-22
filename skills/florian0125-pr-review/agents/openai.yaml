@@ -1,0 +1,4 @@
+interface:
+  display_name: "florian0125 PR Review"
+  short_description: "Review Expert copy ranges, transfer fencing and safe pool reuse"
+  default_prompt: "Use $florian0125-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

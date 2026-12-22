@@ -1,0 +1,4 @@
+interface:
+  display_name: "GDzhu01 PR Review"
+  short_description: "Review DeepSeek draft verification, shared runner behavior and…"
+  default_prompt: "Use $gdzhu01-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

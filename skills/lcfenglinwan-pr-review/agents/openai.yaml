@@ -1,0 +1,4 @@
+interface:
+  display_name: "lcfenglinwan PR Review"
+  short_description: "Review MX quantization constraints, KV dtype handling and…"
+  default_prompt: "Use $lcfenglinwan-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

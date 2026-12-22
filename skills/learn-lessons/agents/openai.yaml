@@ -1,0 +1,4 @@
+interface:
+  display_name: "Learn Lessons"
+  short_description: "Turn merged Ascend reviews into tested reviewer skills"
+  default_prompt: "Use $learn-lessons on this merged vLLM Ascend PR and open a skills PR for any verified improvements."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "yangwei-7252 PR Review"
+  short_description: "Review Linear layouts, eager memory and projection parallelism"
+  default_prompt: "Use $yangwei-7252-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

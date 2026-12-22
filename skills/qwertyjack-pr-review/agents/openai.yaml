@@ -1,0 +1,4 @@
+interface:
+  display_name: "QwertyJack PR Review"
+  short_description: "Review graph transitions, inherited runner behavior and index…"
+  default_prompt: "Use $qwertyjack-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

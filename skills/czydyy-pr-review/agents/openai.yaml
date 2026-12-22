@@ -1,0 +1,4 @@
+interface:
+  display_name: "czydyy PR Review"
+  short_description: "Review CI test routing, offline assets and concurrent runners"
+  default_prompt: "Use $czydyy-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

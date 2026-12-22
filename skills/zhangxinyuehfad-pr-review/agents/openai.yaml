@@ -1,0 +1,4 @@
+interface:
+  display_name: "zhangxinyuehfad PR Review"
+  short_description: "Review CI selection, runner assets and documentation checks"
+  default_prompt: "Use $zhangxinyuehfad-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

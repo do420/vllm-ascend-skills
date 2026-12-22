@@ -1,0 +1,4 @@
+interface:
+  display_name: "zouyida2052 PR Review"
+  short_description: "Review CPU affinity, NPU topology and NUMA page migration"
+  default_prompt: "Use $zouyida2052-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

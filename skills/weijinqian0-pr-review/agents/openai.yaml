@@ -1,0 +1,4 @@
+interface:
+  display_name: "weijinqian0 PR Review"
+  short_description: "Review KV transfer, bounded replay and compiler integration"
+  default_prompt: "Use $weijinqian0-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

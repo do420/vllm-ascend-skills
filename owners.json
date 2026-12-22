@@ -1,0 +1,3842 @@
+{
+  "upstream": "bfb72e00ac98fc665cffaf53376b9aca4f40d3c1",
+  "codeownersBlob": "f2db5f7326a359a0777076e3b994166e39d20671",
+  "people": {
+    "Angazenn": {
+      "skill": "angazenn-pr-review",
+      "role": "Committer and path owner",
+      "paths": 5,
+      "entries": [
+        {
+          "line": 215,
+          "pattern": "/vllm_ascend/core/kv_cache_config_builder.py"
+        },
+        {
+          "line": 217,
+          "pattern": "/vllm_ascend/core/kv_cache_interface.py"
+        },
+        {
+          "line": 218,
+          "pattern": "/vllm_ascend/core/kv_cache_placement.py"
+        },
+        {
+          "line": 219,
+          "pattern": "/vllm_ascend/core/single_type_kv_cache_manager.py"
+        },
+        {
+          "line": 261,
+          "pattern": "/vllm_ascend/worker/v2/attn_utils.py"
+        }
+      ],
+      "focus": "KV allocation geometry, graph lifecycle and attention memory",
+      "basis": "written reviews"
+    },
+    "Annarine": {
+      "skill": "annarine-pr-review",
+      "role": "Path owner",
+      "paths": 6,
+      "entries": [
+        {
+          "line": 128,
+          "pattern": "/vllm_ascend/distributed/weight_transfer"
+        }
+      ],
+      "focus": "Worker allocator integration, weight-transfer hooks and sleep/wake",
+      "basis": "written reviews"
+    },
+    "ApsarasX": {
+      "skill": "apsarasx-pr-review",
+      "role": "Committer",
+      "paths": 0,
+      "entries": [],
+      "focus": "Graph capability, compilation hooks and retiring compatibility paths",
+      "basis": "written reviews"
+    },
+    "Biuapha": {
+      "skill": "biuapha-pr-review",
+      "role": "Path owner",
+      "paths": 57,
+      "entries": [
+        {
+          "line": 56,
+          "pattern": "/.github/agent-review/L2/speculative-decoding-common/"
+        },
+        {
+          "line": 58,
+          "pattern": "/.github/agent-review/L2/replay-ssm/"
+        },
+        {
+          "line": 60,
+          "pattern": "/.github/agent-review/L2/tilelang/"
+        },
+        {
+          "line": 93,
+          "pattern": "/vllm_ascend/attention/gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 94,
+          "pattern": "/vllm_ascend/attention/recoverssm_gdn.py"
+        },
+        {
+          "line": 95,
+          "pattern": "/vllm_ascend/attention/recoverssm_metadata.py"
+        },
+        {
+          "line": 147,
+          "pattern": "/vllm_ascend/ops/cann_keypool.py"
+        },
+        {
+          "line": 175,
+          "pattern": "/vllm_ascend/ops/tilelang/"
+        },
+        {
+          "line": 182,
+          "pattern": "/vllm_ascend/ops/triton/kda/recoverssm.py"
+        },
+        {
+          "line": 183,
+          "pattern": "/vllm_ascend/ops/kda_recoverssm_records.py"
+        },
+        {
+          "line": 184,
+          "pattern": "/vllm_ascend/ops/triton/docs/kda_recoverssm.md"
+        },
+        {
+          "line": 185,
+          "pattern": "/vllm_ascend/ops/triton/docs/compact_conv_state.md"
+        },
+        {
+          "line": 186,
+          "pattern": "/vllm_ascend/ops/triton/docs/gdn_recoverssm_commit.md"
+        },
+        {
+          "line": 187,
+          "pattern": "/vllm_ascend/ops/triton/docs/gdn_recoverssm_verify.md"
+        },
+        {
+          "line": 188,
+          "pattern": "/vllm_ascend/ops/triton/docs/prepare_commit_plan.md"
+        },
+        {
+          "line": 189,
+          "pattern": "/vllm_ascend/ops/triton/gdn/gdn_recoverssm_commit.py"
+        },
+        {
+          "line": 190,
+          "pattern": "/vllm_ascend/ops/triton/gdn/gdn_recoverssm_verify.py"
+        },
+        {
+          "line": 191,
+          "pattern": "/vllm_ascend/ops/triton/mamba/compact_conv_state.py"
+        },
+        {
+          "line": 192,
+          "pattern": "/vllm_ascend/ops/triton/mamba/prepare_commit_plan.py"
+        },
+        {
+          "line": 196,
+          "pattern": "/vllm_ascend/ops/kimi_kda.py"
+        },
+        {
+          "line": 238,
+          "pattern": "/vllm_ascend/patch/platform/patch_replayssm_config.py"
+        },
+        {
+          "line": 297,
+          "pattern": "/vllm_ascend/models/glm5next/kda.py"
+        },
+        {
+          "line": 298,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_config.py"
+        },
+        {
+          "line": 299,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_metadata.py"
+        },
+        {
+          "line": 304,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_config.py"
+        },
+        {
+          "line": 305,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_metadata.py"
+        },
+        {
+          "line": 308,
+          "pattern": "/vllm_ascend/models/qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 341,
+          "pattern": "/tests/e2e/nightly/single_node/ops/tilelang/"
+        },
+        {
+          "line": 342,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/test_gdn_recoverssm_context_npu.py"
+        },
+        {
+          "line": 343,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/gdn_recoverssm_test_utils.py"
+        },
+        {
+          "line": 344,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_compact_conv_state_npu.py"
+        },
+        {
+          "line": 345,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_commit_npu.py"
+        },
+        {
+          "line": 346,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_verify_npu.py"
+        },
+        {
+          "line": 347,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_npu.py"
+        },
+        {
+          "line": 348,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_prepare_commit_plan_npu.py"
+        },
+        {
+          "line": 349,
+          "pattern": "/tests/e2e/pull_request/four_card/test_qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 350,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_config.py"
+        },
+        {
+          "line": 351,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_metadata.py"
+        },
+        {
+          "line": 352,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_config.py"
+        },
+        {
+          "line": 353,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_metadata.py"
+        },
+        {
+          "line": 354,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_config.py"
+        },
+        {
+          "line": 355,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 356,
+          "pattern": "/tests/ut/ops/test_kimi_kda_recoverssm.py"
+        }
+      ],
+      "focus": "Shared KV pages, state offload and preemption restore",
+      "basis": "written reviews"
+    },
+    "Bybbbb11": {
+      "skill": "bybbbb11-pr-review",
+      "role": "Path owner",
+      "paths": 25,
+      "entries": [
+        {
+          "line": 60,
+          "pattern": "/.github/agent-review/L2/tilelang/"
+        },
+        {
+          "line": 175,
+          "pattern": "/vllm_ascend/ops/tilelang/"
+        },
+        {
+          "line": 341,
+          "pattern": "/tests/e2e/nightly/single_node/ops/tilelang/"
+        }
+      ],
+      "focus": "TileLang launch selection, split-core write ownership and specialization",
+      "basis": "code-derived"
+    },
+    "chaseche77": {
+      "skill": "chaseche77-pr-review",
+      "role": "Path owner",
+      "paths": 25,
+      "entries": [
+        {
+          "line": 363,
+          "pattern": "/vllm_ascend/observability/ms_metrics"
+        }
+      ],
+      "focus": "MS metric levels, API fan-out and worker observability",
+      "basis": "code-derived"
+    },
+    "chenxi-hh": {
+      "skill": "chenxi-hh-pr-review",
+      "role": "Path owner",
+      "paths": 29,
+      "entries": [
+        {
+          "line": 93,
+          "pattern": "/vllm_ascend/attention/gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 94,
+          "pattern": "/vllm_ascend/attention/recoverssm_gdn.py"
+        },
+        {
+          "line": 95,
+          "pattern": "/vllm_ascend/attention/recoverssm_metadata.py"
+        },
+        {
+          "line": 182,
+          "pattern": "/vllm_ascend/ops/triton/kda/recoverssm.py"
+        },
+        {
+          "line": 183,
+          "pattern": "/vllm_ascend/ops/kda_recoverssm_records.py"
+        },
+        {
+          "line": 184,
+          "pattern": "/vllm_ascend/ops/triton/docs/kda_recoverssm.md"
+        },
+        {
+          "line": 185,
+          "pattern": "/vllm_ascend/ops/triton/docs/compact_conv_state.md"
+        },
+        {
+          "line": 186,
+          "pattern": "/vllm_ascend/ops/triton/docs/gdn_recoverssm_commit.md"
+        },
+        {
+          "line": 187,
+          "pattern": "/vllm_ascend/ops/triton/docs/gdn_recoverssm_verify.md"
+        },
+        {
+          "line": 188,
+          "pattern": "/vllm_ascend/ops/triton/docs/prepare_commit_plan.md"
+        },
+        {
+          "line": 189,
+          "pattern": "/vllm_ascend/ops/triton/gdn/gdn_recoverssm_commit.py"
+        },
+        {
+          "line": 190,
+          "pattern": "/vllm_ascend/ops/triton/gdn/gdn_recoverssm_verify.py"
+        },
+        {
+          "line": 191,
+          "pattern": "/vllm_ascend/ops/triton/mamba/compact_conv_state.py"
+        },
+        {
+          "line": 192,
+          "pattern": "/vllm_ascend/ops/triton/mamba/prepare_commit_plan.py"
+        },
+        {
+          "line": 196,
+          "pattern": "/vllm_ascend/ops/kimi_kda.py"
+        },
+        {
+          "line": 238,
+          "pattern": "/vllm_ascend/patch/platform/patch_replayssm_config.py"
+        },
+        {
+          "line": 297,
+          "pattern": "/vllm_ascend/models/glm5next/kda.py"
+        },
+        {
+          "line": 298,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_config.py"
+        },
+        {
+          "line": 299,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_metadata.py"
+        },
+        {
+          "line": 304,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_config.py"
+        },
+        {
+          "line": 305,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_metadata.py"
+        },
+        {
+          "line": 308,
+          "pattern": "/vllm_ascend/models/qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 342,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/test_gdn_recoverssm_context_npu.py"
+        },
+        {
+          "line": 343,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/gdn_recoverssm_test_utils.py"
+        },
+        {
+          "line": 344,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_compact_conv_state_npu.py"
+        },
+        {
+          "line": 345,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_commit_npu.py"
+        },
+        {
+          "line": 346,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_verify_npu.py"
+        },
+        {
+          "line": 347,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_npu.py"
+        },
+        {
+          "line": 348,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_prepare_commit_plan_npu.py"
+        },
+        {
+          "line": 349,
+          "pattern": "/tests/e2e/pull_request/four_card/test_qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 350,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_config.py"
+        },
+        {
+          "line": 351,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_metadata.py"
+        },
+        {
+          "line": 352,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_config.py"
+        },
+        {
+          "line": 353,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_metadata.py"
+        },
+        {
+          "line": 354,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_config.py"
+        },
+        {
+          "line": 355,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 356,
+          "pattern": "/tests/ut/ops/test_kimi_kda_recoverssm.py"
+        }
+      ],
+      "focus": "RecoverSSM row reconstruction, GDN state commitment and effective configuration",
+      "basis": "written reviews"
+    },
+    "CXY-Katrina": {
+      "skill": "cxy-katrina-pr-review",
+      "role": "Path owner",
+      "paths": 26,
+      "entries": [
+        {
+          "line": 99,
+          "pattern": "/vllm_ascend/attention/fa_v1.py"
+        },
+        {
+          "line": 100,
+          "pattern": "/vllm_ascend/attention/fa3_v1.py"
+        },
+        {
+          "line": 101,
+          "pattern": "/vllm_ascend/attention/flash_attention_v3.py"
+        },
+        {
+          "line": 163,
+          "pattern": "/vllm_ascend/ops/mrope_vit_setup.py"
+        },
+        {
+          "line": 181,
+          "pattern": "/vllm_ascend/ops/triton/msa"
+        },
+        {
+          "line": 286,
+          "pattern": "/vllm_ascend/models/minimax_m3"
+        },
+        {
+          "line": 287,
+          "pattern": "/vllm_ascend/models/minimax_m3/minimax_m3_dspark.py"
+        }
+      ],
+      "focus": "MiniMax sparse index formats, FA3 dispatch and MX fusion",
+      "basis": "written reviews"
+    },
+    "czydyy": {
+      "skill": "czydyy-pr-review",
+      "role": "Path owner",
+      "paths": 376,
+      "entries": [
+        {
+          "line": 5,
+          "pattern": "/.github"
+        },
+        {
+          "line": 7,
+          "pattern": "/tools"
+        },
+        {
+          "line": 8,
+          "pattern": "/.gitignore"
+        },
+        {
+          "line": 9,
+          "pattern": "/.pre-commit-config.yaml"
+        },
+        {
+          "line": 10,
+          "pattern": "/codecov.yml"
+        },
+        {
+          "line": 11,
+          "pattern": "/format.sh"
+        },
+        {
+          "line": 12,
+          "pattern": "/mypy.ini"
+        },
+        {
+          "line": 13,
+          "pattern": "/requirements*"
+        },
+        {
+          "line": 14,
+          "pattern": "/typos.toml"
+        },
+        {
+          "line": 15,
+          "pattern": "/packages.txt"
+        },
+        {
+          "line": 16,
+          "pattern": "/.markdownlint.yaml"
+        },
+        {
+          "line": 17,
+          "pattern": "/.gitleaks.toml"
+        },
+        {
+          "line": 18,
+          "pattern": "/.clang-format"
+        },
+        {
+          "line": 21,
+          "pattern": "/collect_env.py"
+        },
+        {
+          "line": 31,
+          "pattern": "/.agents/"
+        },
+        {
+          "line": 64,
+          "pattern": "/Dockerfile*"
+        }
+      ],
+      "focus": "CI test routing, offline assets and concurrent runners",
+      "basis": "written reviews"
+    },
+    "Dawn952": {
+      "skill": "dawn952-pr-review",
+      "role": "Path owner",
+      "paths": 18,
+      "entries": [
+        {
+          "line": 102,
+          "pattern": "/vllm_ascend/attention/flashmla.py"
+        },
+        {
+          "line": 106,
+          "pattern": "/vllm_ascend/attention/mla_v1.py"
+        },
+        {
+          "line": 155,
+          "pattern": "/vllm_ascend/ops/kda.py"
+        },
+        {
+          "line": 156,
+          "pattern": "/vllm_ascend/ops/kda_state_copy_plan.py"
+        },
+        {
+          "line": 157,
+          "pattern": "/vllm_ascend/ops/kimi_pixel_norm.py"
+        },
+        {
+          "line": 160,
+          "pattern": "/vllm_ascend/ops/mla.py"
+        },
+        {
+          "line": 196,
+          "pattern": "/vllm_ascend/ops/kimi_kda.py"
+        },
+        {
+          "line": 197,
+          "pattern": "/vllm_ascend/ops/kimi_mla.py"
+        },
+        {
+          "line": 301,
+          "pattern": "/vllm_ascend/models/kimi_k3"
+        },
+        {
+          "line": 302,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_dspark.py"
+        },
+        {
+          "line": 303,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_mtp.py"
+        }
+      ],
+      "focus": "Windowed MLA registration, Kimi KDA dependencies and local TP",
+      "basis": "written reviews"
+    },
+    "djh95": {
+      "skill": "djh95-pr-review",
+      "role": "Path owner",
+      "paths": 54,
+      "entries": [
+        {
+          "line": 362,
+          "pattern": "/vllm_ascend/observability"
+        },
+        {
+          "line": 363,
+          "pattern": "/vllm_ascend/observability/ms_metrics"
+        }
+      ],
+      "focus": "Runtime configuration reload, diagnostic identity and dump consistency",
+      "basis": "written reviews"
+    },
+    "do420": {
+      "skill": "do420-pr-review",
+      "role": "Path owner",
+      "paths": 11,
+      "entries": [
+        {
+          "line": 259,
+          "pattern": "/vllm_ascend/worker/v2/model_states/diffusion_gemma.py"
+        },
+        {
+          "line": 306,
+          "pattern": "/vllm_ascend/models/mistral5/"
+        },
+        {
+          "line": 311,
+          "pattern": "/vllm_ascend/models/clef_flash.py"
+        },
+        {
+          "line": 312,
+          "pattern": "/vllm_ascend/models/d3.py"
+        },
+        {
+          "line": 314,
+          "pattern": "/vllm_ascend/models/lfm2_vl.py"
+        }
+      ],
+      "focus": "Model integration, differential controls and 950DT verification",
+      "basis": "written reviews"
+    },
+    "drslark": {
+      "skill": "drslark-pr-review",
+      "role": "Committer and path owner",
+      "paths": 91,
+      "entries": [
+        {
+          "line": 56,
+          "pattern": "/.github/agent-review/L2/speculative-decoding-common/"
+        },
+        {
+          "line": 57,
+          "pattern": "/.github/agent-review/L2/speculative-decoding/"
+        },
+        {
+          "line": 58,
+          "pattern": "/.github/agent-review/L2/replay-ssm/"
+        },
+        {
+          "line": 93,
+          "pattern": "/vllm_ascend/attention/gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 94,
+          "pattern": "/vllm_ascend/attention/recoverssm_gdn.py"
+        },
+        {
+          "line": 95,
+          "pattern": "/vllm_ascend/attention/recoverssm_metadata.py"
+        },
+        {
+          "line": 182,
+          "pattern": "/vllm_ascend/ops/triton/kda/recoverssm.py"
+        },
+        {
+          "line": 183,
+          "pattern": "/vllm_ascend/ops/kda_recoverssm_records.py"
+        },
+        {
+          "line": 184,
+          "pattern": "/vllm_ascend/ops/triton/docs/kda_recoverssm.md"
+        },
+        {
+          "line": 185,
+          "pattern": "/vllm_ascend/ops/triton/docs/compact_conv_state.md"
+        },
+        {
+          "line": 186,
+          "pattern": "/vllm_ascend/ops/triton/docs/gdn_recoverssm_commit.md"
+        },
+        {
+          "line": 187,
+          "pattern": "/vllm_ascend/ops/triton/docs/gdn_recoverssm_verify.md"
+        },
+        {
+          "line": 188,
+          "pattern": "/vllm_ascend/ops/triton/docs/prepare_commit_plan.md"
+        },
+        {
+          "line": 189,
+          "pattern": "/vllm_ascend/ops/triton/gdn/gdn_recoverssm_commit.py"
+        },
+        {
+          "line": 190,
+          "pattern": "/vllm_ascend/ops/triton/gdn/gdn_recoverssm_verify.py"
+        },
+        {
+          "line": 191,
+          "pattern": "/vllm_ascend/ops/triton/mamba/compact_conv_state.py"
+        },
+        {
+          "line": 192,
+          "pattern": "/vllm_ascend/ops/triton/mamba/prepare_commit_plan.py"
+        },
+        {
+          "line": 196,
+          "pattern": "/vllm_ascend/ops/kimi_kda.py"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 238,
+          "pattern": "/vllm_ascend/patch/platform/patch_replayssm_config.py"
+        },
+        {
+          "line": 260,
+          "pattern": "/vllm_ascend/worker/v2/aclgraph_utils.py"
+        },
+        {
+          "line": 261,
+          "pattern": "/vllm_ascend/worker/v2/attn_utils.py"
+        },
+        {
+          "line": 267,
+          "pattern": "/vllm_ascend/worker/v2/model_runner.py"
+        },
+        {
+          "line": 285,
+          "pattern": "/vllm_ascend/models/qwen4_exp/mtp.py"
+        },
+        {
+          "line": 287,
+          "pattern": "/vllm_ascend/models/minimax_m3/minimax_m3_dspark.py"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        },
+        {
+          "line": 296,
+          "pattern": "/vllm_ascend/models/glm5next/mtp.py"
+        },
+        {
+          "line": 297,
+          "pattern": "/vllm_ascend/models/glm5next/kda.py"
+        },
+        {
+          "line": 298,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_config.py"
+        },
+        {
+          "line": 299,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_metadata.py"
+        },
+        {
+          "line": 300,
+          "pattern": "/vllm_ascend/models/glm5_dspark.py"
+        },
+        {
+          "line": 302,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_dspark.py"
+        },
+        {
+          "line": 303,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_mtp.py"
+        },
+        {
+          "line": 304,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_config.py"
+        },
+        {
+          "line": 305,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_metadata.py"
+        },
+        {
+          "line": 308,
+          "pattern": "/vllm_ascend/models/qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 310,
+          "pattern": "/vllm_ascend/models/step5/mtp.py"
+        },
+        {
+          "line": 315,
+          "pattern": "/vllm_ascend/models/llama_eagle3.py"
+        },
+        {
+          "line": 316,
+          "pattern": "/vllm_ascend/models/llama_eagle3_vwn.py"
+        },
+        {
+          "line": 318,
+          "pattern": "/vllm_ascend/models/quarot_utils.py"
+        },
+        {
+          "line": 319,
+          "pattern": "/vllm_ascend/models/qwen3_dflash2.py"
+        },
+        {
+          "line": 320,
+          "pattern": "/vllm_ascend/models/qwen3_dspark.py"
+        },
+        {
+          "line": 342,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/test_gdn_recoverssm_context_npu.py"
+        },
+        {
+          "line": 343,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/gdn_recoverssm_test_utils.py"
+        },
+        {
+          "line": 344,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_compact_conv_state_npu.py"
+        },
+        {
+          "line": 345,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_commit_npu.py"
+        },
+        {
+          "line": 346,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_verify_npu.py"
+        },
+        {
+          "line": 347,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_npu.py"
+        },
+        {
+          "line": 348,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_prepare_commit_plan_npu.py"
+        },
+        {
+          "line": 349,
+          "pattern": "/tests/e2e/pull_request/four_card/test_qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 350,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_config.py"
+        },
+        {
+          "line": 351,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_metadata.py"
+        },
+        {
+          "line": 352,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_config.py"
+        },
+        {
+          "line": 353,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_metadata.py"
+        },
+        {
+          "line": 354,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_config.py"
+        },
+        {
+          "line": 355,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 356,
+          "pattern": "/tests/ut/ops/test_kimi_kda_recoverssm.py"
+        }
+      ],
+      "focus": "Speculative model boundaries, draft loading and acceptance quality",
+      "basis": "written reviews"
+    },
+    "dwoai22": {
+      "skill": "dwoai22-pr-review",
+      "role": "Path owner",
+      "paths": 3,
+      "entries": [
+        {
+          "line": 307,
+          "pattern": "/vllm_ascend/models/mistral_large4/"
+        }
+      ],
+      "focus": "Mistral fused numerics, cache dtype aliases and measured latency",
+      "basis": "limited"
+    },
+    "earthmanylf": {
+      "skill": "earthmanylf-pr-review",
+      "role": "Path owner",
+      "paths": 53,
+      "entries": [
+        {
+          "line": 101,
+          "pattern": "/vllm_ascend/attention/flash_attention_v3.py"
+        },
+        {
+          "line": 201,
+          "pattern": "/vllm_ascend/quantization"
+        },
+        {
+          "line": 242,
+          "pattern": "/vllm_ascend/patch/worker/patch_step3p5.py"
+        },
+        {
+          "line": 309,
+          "pattern": "/vllm_ascend/models/step5/"
+        },
+        {
+          "line": 310,
+          "pattern": "/vllm_ascend/models/step5/mtp.py"
+        }
+      ],
+      "focus": "FA3 contracts, mixed KV formats and redundant hot-path work",
+      "basis": "written reviews"
+    },
+    "fangyuchu": {
+      "skill": "fangyuchu-pr-review",
+      "role": "Path owner",
+      "paths": 7,
+      "entries": [
+        {
+          "line": 255,
+          "pattern": "/vllm_ascend/worker/sentinel/"
+        }
+      ],
+      "focus": "Worker recovery, expert redistribution and rank agreement",
+      "basis": "written reviews"
+    },
+    "florian0125": {
+      "skill": "florian0125-pr-review",
+      "role": "Path owner",
+      "paths": 8,
+      "entries": [
+        {
+          "line": 126,
+          "pattern": "/vllm_ascend/distributed/expert_transfer/"
+        }
+      ],
+      "focus": "Expert copy ranges, transfer fencing and safe pool reuse",
+      "basis": "code-derived"
+    },
+    "Foriv": {
+      "skill": "foriv-pr-review",
+      "role": "Path owner",
+      "paths": 234,
+      "entries": [
+        {
+          "line": 339,
+          "pattern": "/tests/e2e/nightly/single_node/ops"
+        },
+        {
+          "line": 340,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/"
+        },
+        {
+          "line": 342,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/test_gdn_recoverssm_context_npu.py"
+        },
+        {
+          "line": 343,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/gdn_recoverssm_test_utils.py"
+        },
+        {
+          "line": 344,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_compact_conv_state_npu.py"
+        },
+        {
+          "line": 345,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_commit_npu.py"
+        },
+        {
+          "line": 346,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_verify_npu.py"
+        },
+        {
+          "line": 347,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_npu.py"
+        },
+        {
+          "line": 348,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_prepare_commit_plan_npu.py"
+        }
+      ],
+      "focus": "Native operator regressions, nightly execution and device parity",
+      "basis": "written reviews"
+    },
+    "freyfwt": {
+      "skill": "freyfwt-pr-review",
+      "role": "Committer and path owner",
+      "paths": 518,
+      "entries": [
+        {
+          "line": 125,
+          "pattern": "/vllm_ascend/distributed/eplb"
+        },
+        {
+          "line": 177,
+          "pattern": "/vllm_ascend/ops/triton/eplb.py"
+        },
+        {
+          "line": 193,
+          "pattern": "/vllm_ascend/ops/fused_moe"
+        },
+        {
+          "line": 194,
+          "pattern": "/vllm_ascend/ops/fused_moe/eplb.py"
+        },
+        {
+          "line": 195,
+          "pattern": "/vllm_ascend/ops/fused_moe/force_eplb.py"
+        },
+        {
+          "line": 239,
+          "pattern": "/vllm_ascend/patch/platform/patch_eplb.py"
+        },
+        {
+          "line": 240,
+          "pattern": "/vllm_ascend/patch/platform/patch_fused_moe.py"
+        },
+        {
+          "line": 241,
+          "pattern": "/vllm_ascend/patch/worker/patch_fused_moe.py"
+        },
+        {
+          "line": 263,
+          "pattern": "/vllm_ascend/worker/v2/eplb.py"
+        },
+        {
+          "line": 329,
+          "pattern": "/release_notes/"
+        }
+      ],
+      "focus": "MoE adapters, EPLB freshness and low-bit weight metadata",
+      "basis": "written reviews"
+    },
+    "GDzhu01": {
+      "skill": "gdzhu01-pr-review",
+      "role": "Path owner",
+      "paths": 57,
+      "entries": [
+        {
+          "line": 98,
+          "pattern": "/vllm_ascend/attention/dsa*.py"
+        },
+        {
+          "line": 150,
+          "pattern": "/vllm_ascend/ops/cv_linear.py"
+        },
+        {
+          "line": 164,
+          "pattern": "/vllm_ascend/ops/packaged_attention.py"
+        },
+        {
+          "line": 168,
+          "pattern": "/vllm_ascend/ops/rope_dsv4.py"
+        },
+        {
+          "line": 172,
+          "pattern": "/vllm_ascend/ops/dsa.py"
+        },
+        {
+          "line": 288,
+          "pattern": "/vllm_ascend/models/deepseek_v4"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 291,
+          "pattern": "/vllm_ascend/models/deepseek_v41"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        }
+      ],
+      "focus": "DeepSeek draft verification, shared runner behavior and graph defaults",
+      "basis": "limited"
+    },
+    "gjc0824": {
+      "skill": "gjc0824-pr-review",
+      "role": "Path owner",
+      "paths": 8,
+      "entries": [
+        {
+          "line": 126,
+          "pattern": "/vllm_ascend/distributed/expert_transfer/"
+        }
+      ],
+      "focus": "Expert offload activation, target and draft binding and graph buffers",
+      "basis": "written reviews"
+    },
+    "hanxi-java": {
+      "skill": "hanxi-java-pr-review",
+      "role": "Path owner",
+      "paths": 2,
+      "entries": [
+        {
+          "line": 375,
+          "pattern": "/vllm_ascend/ec_manager"
+        }
+      ],
+      "focus": "Two-tier encoder caching, multimodal reference counts and rollback",
+      "basis": "code-derived"
+    },
+    "HaoxinZong": {
+      "skill": "haoxinzong-pr-review",
+      "role": "Path owner",
+      "paths": 10,
+      "entries": [
+        {
+          "line": 306,
+          "pattern": "/vllm_ascend/models/mistral5/"
+        },
+        {
+          "line": 307,
+          "pattern": "/vllm_ascend/models/mistral_large4/"
+        }
+      ],
+      "focus": "Mistral Nano recurrence, grouped experts and Large 4 attention",
+      "basis": "code-derived"
+    },
+    "HF-001": {
+      "skill": "hf-001-pr-review",
+      "role": "Committer and path owner",
+      "paths": 101,
+      "entries": [
+        {
+          "line": 130,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/kv_pool"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        }
+      ],
+      "focus": "Asynchronous transfer completion, speculative metadata and mode coverage",
+      "basis": "written reviews"
+    },
+    "hust17yixuan": {
+      "skill": "hust17yixuan-pr-review",
+      "role": "Path owner",
+      "paths": 18,
+      "entries": [
+        {
+          "line": 102,
+          "pattern": "/vllm_ascend/attention/flashmla.py"
+        },
+        {
+          "line": 106,
+          "pattern": "/vllm_ascend/attention/mla_v1.py"
+        },
+        {
+          "line": 155,
+          "pattern": "/vllm_ascend/ops/kda.py"
+        },
+        {
+          "line": 156,
+          "pattern": "/vllm_ascend/ops/kda_state_copy_plan.py"
+        },
+        {
+          "line": 157,
+          "pattern": "/vllm_ascend/ops/kimi_pixel_norm.py"
+        },
+        {
+          "line": 160,
+          "pattern": "/vllm_ascend/ops/mla.py"
+        },
+        {
+          "line": 196,
+          "pattern": "/vllm_ascend/ops/kimi_kda.py"
+        },
+        {
+          "line": 197,
+          "pattern": "/vllm_ascend/ops/kimi_mla.py"
+        },
+        {
+          "line": 301,
+          "pattern": "/vllm_ascend/models/kimi_k3"
+        },
+        {
+          "line": 302,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_dspark.py"
+        },
+        {
+          "line": 303,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_mtp.py"
+        }
+      ],
+      "focus": "Kimi K3 integration boundaries, indexer compilation and deployment evidence",
+      "basis": "limited"
+    },
+    "jiajinzhu2": {
+      "skill": "jiajinzhu2-pr-review",
+      "role": "Path owner",
+      "paths": 59,
+      "entries": [
+        {
+          "line": 99,
+          "pattern": "/vllm_ascend/attention/fa_v1.py"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 248,
+          "pattern": "/vllm_ascend/worker/dspark_utils.py"
+        },
+        {
+          "line": 251,
+          "pattern": "/vllm_ascend/worker/spec_decode_utils.py"
+        },
+        {
+          "line": 285,
+          "pattern": "/vllm_ascend/models/qwen4_exp/mtp.py"
+        },
+        {
+          "line": 287,
+          "pattern": "/vllm_ascend/models/minimax_m3/minimax_m3_dspark.py"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        },
+        {
+          "line": 296,
+          "pattern": "/vllm_ascend/models/glm5next/mtp.py"
+        },
+        {
+          "line": 300,
+          "pattern": "/vllm_ascend/models/glm5_dspark.py"
+        },
+        {
+          "line": 302,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_dspark.py"
+        },
+        {
+          "line": 303,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_mtp.py"
+        },
+        {
+          "line": 310,
+          "pattern": "/vllm_ascend/models/step5/mtp.py"
+        },
+        {
+          "line": 315,
+          "pattern": "/vllm_ascend/models/llama_eagle3.py"
+        },
+        {
+          "line": 316,
+          "pattern": "/vllm_ascend/models/llama_eagle3_vwn.py"
+        },
+        {
+          "line": 318,
+          "pattern": "/vllm_ascend/models/quarot_utils.py"
+        },
+        {
+          "line": 319,
+          "pattern": "/vllm_ascend/models/qwen3_dflash2.py"
+        },
+        {
+          "line": 320,
+          "pattern": "/vllm_ascend/models/qwen3_dspark.py"
+        }
+      ],
+      "focus": "draft attention dimensions, chip selection and Core parity",
+      "basis": "limited"
+    },
+    "jianzs": {
+      "skill": "jianzs-pr-review",
+      "role": "Committer",
+      "paths": 0,
+      "entries": [],
+      "focus": "parallel group selection, collective reuse and checkpoint compatibility",
+      "basis": "written reviews"
+    },
+    "Karryking3": {
+      "skill": "karryking3-pr-review",
+      "role": "Path owner",
+      "paths": 29,
+      "entries": [
+        {
+          "line": 152,
+          "pattern": "/vllm_ascend/ops/gbsa.py"
+        },
+        {
+          "line": 277,
+          "pattern": "/vllm_ascend/models/qwen4_exp/"
+        }
+      ],
+      "focus": "Qwen QSA cache formats, transfer layout and kernel specializations",
+      "basis": "written reviews"
+    },
+    "kunpengW-code": {
+      "skill": "kunpengw-code-pr-review",
+      "role": "Committer and path owner",
+      "paths": 48,
+      "entries": [
+        {
+          "line": 73,
+          "pattern": "/docs/source/developer_guide/Design_Documents/quantization.md"
+        },
+        {
+          "line": 74,
+          "pattern": "/docs/source/user_guide/feature_guide/quantization.md"
+        },
+        {
+          "line": 92,
+          "pattern": "/vllm_ascend/attention/attention_c8_mxfp.py"
+        },
+        {
+          "line": 105,
+          "pattern": "/vllm_ascend/attention/mixed_quant_sparse_flash_mla.py"
+        },
+        {
+          "line": 109,
+          "pattern": "/vllm_ascend/attention/sparse_flash_mla.py"
+        },
+        {
+          "line": 201,
+          "pattern": "/vllm_ascend/quantization"
+        },
+        {
+          "line": 216,
+          "pattern": "/vllm_ascend/core/kv_cache_dtype_handlers.py"
+        }
+      ],
+      "focus": "checkpoint provenance, mixed TP sharding, quantization schemes and MoE",
+      "basis": "written reviews"
+    },
+    "LCAIZJ": {
+      "skill": "lcaizj-pr-review",
+      "role": "Committer and path owner",
+      "paths": 178,
+      "entries": [
+        {
+          "line": 122,
+          "pattern": "/vllm_ascend/distributed"
+        }
+      ],
+      "focus": "remote KV keys, compressed prefix coverage and pool diagnostics",
+      "basis": "written reviews"
+    },
+    "lcfenglinwan": {
+      "skill": "lcfenglinwan-pr-review",
+      "role": "Committer and path owner",
+      "paths": 102,
+      "entries": [
+        {
+          "line": 73,
+          "pattern": "/docs/source/developer_guide/Design_Documents/quantization.md"
+        },
+        {
+          "line": 74,
+          "pattern": "/docs/source/user_guide/feature_guide/quantization.md"
+        },
+        {
+          "line": 98,
+          "pattern": "/vllm_ascend/attention/dsa*.py"
+        },
+        {
+          "line": 150,
+          "pattern": "/vllm_ascend/ops/cv_linear.py"
+        },
+        {
+          "line": 164,
+          "pattern": "/vllm_ascend/ops/packaged_attention.py"
+        },
+        {
+          "line": 168,
+          "pattern": "/vllm_ascend/ops/rope_dsv4.py"
+        },
+        {
+          "line": 172,
+          "pattern": "/vllm_ascend/ops/dsa.py"
+        },
+        {
+          "line": 201,
+          "pattern": "/vllm_ascend/quantization"
+        },
+        {
+          "line": 216,
+          "pattern": "/vllm_ascend/core/kv_cache_dtype_handlers.py"
+        },
+        {
+          "line": 288,
+          "pattern": "/vllm_ascend/models/deepseek_v4"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 291,
+          "pattern": "/vllm_ascend/models/deepseek_v41"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        }
+      ],
+      "focus": "MX quantization constraints, KV dtype handling and distributed attention",
+      "basis": "written reviews"
+    },
+    "li1how": {
+      "skill": "li1how-pr-review",
+      "role": "Path owner",
+      "paths": 26,
+      "entries": [
+        {
+          "line": 91,
+          "pattern": "/vllm_ascend/attention/context_parallel"
+        },
+        {
+          "line": 127,
+          "pattern": "/vllm_ascend/distributed/kvpp.py"
+        },
+        {
+          "line": 179,
+          "pattern": "/vllm_ascend/ops/triton/dcp/"
+        },
+        {
+          "line": 180,
+          "pattern": "/vllm_ascend/ops/triton/pcp_kv_cache.py"
+        },
+        {
+          "line": 198,
+          "pattern": "/vllm_ascend/ops/recurrent_pcp.py"
+        },
+        {
+          "line": 208,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode/pcp_utils.py"
+        },
+        {
+          "line": 245,
+          "pattern": "/vllm_ascend/worker/dcp_utils.py"
+        },
+        {
+          "line": 250,
+          "pattern": "/vllm_ascend/worker/kvpp_cache.py"
+        },
+        {
+          "line": 266,
+          "pattern": "/vllm_ascend/worker/v2/kvpp.py"
+        },
+        {
+          "line": 268,
+          "pattern": "/vllm_ascend/worker/v2/pcp_manager.py"
+        }
+      ],
+      "focus": "PCP and DCP layout transitions, KV shard identity and communication cost",
+      "basis": "written reviews"
+    },
+    "Liccol": {
+      "skill": "liccol-pr-review",
+      "role": "Path owner",
+      "paths": 24,
+      "entries": [
+        {
+          "line": 70,
+          "pattern": "/docs/source/user_guide/feature_guide/rl.md"
+        },
+        {
+          "line": 81,
+          "pattern": "/examples/rl/"
+        },
+        {
+          "line": 128,
+          "pattern": "/vllm_ascend/distributed/weight_transfer"
+        },
+        {
+          "line": 337,
+          "pattern": "/tests/e2e/common/rlhf/"
+        }
+      ],
+      "focus": "RL weight transfer, session recovery and runtime tensor preservation",
+      "basis": "written reviews"
+    },
+    "lijiahang226": {
+      "skill": "lijiahang226-pr-review",
+      "role": "Path owner",
+      "paths": 51,
+      "entries": [
+        {
+          "line": 56,
+          "pattern": "/.github/agent-review/L2/speculative-decoding-common/"
+        },
+        {
+          "line": 58,
+          "pattern": "/.github/agent-review/L2/replay-ssm/"
+        },
+        {
+          "line": 60,
+          "pattern": "/.github/agent-review/L2/tilelang/"
+        },
+        {
+          "line": 103,
+          "pattern": "/vllm_ascend/attention/indexer.py"
+        },
+        {
+          "line": 104,
+          "pattern": "/vllm_ascend/attention/indexer_kpool.py"
+        },
+        {
+          "line": 108,
+          "pattern": "/vllm_ascend/attention/sfa_v1.py"
+        },
+        {
+          "line": 147,
+          "pattern": "/vllm_ascend/ops/cann_keypool.py"
+        },
+        {
+          "line": 175,
+          "pattern": "/vllm_ascend/ops/tilelang/"
+        },
+        {
+          "line": 295,
+          "pattern": "/vllm_ascend/models/glm5next"
+        },
+        {
+          "line": 296,
+          "pattern": "/vllm_ascend/models/glm5next/mtp.py"
+        },
+        {
+          "line": 300,
+          "pattern": "/vllm_ascend/models/glm5_dspark.py"
+        },
+        {
+          "line": 341,
+          "pattern": "/tests/e2e/nightly/single_node/ops/tilelang/"
+        }
+      ],
+      "focus": "SFA and KPool operator boundaries, metadata reuse and TileLang selection",
+      "basis": "written reviews"
+    },
+    "lilinsiman": {
+      "skill": "lilinsiman-pr-review",
+      "role": "Path owner",
+      "paths": 58,
+      "entries": [
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 248,
+          "pattern": "/vllm_ascend/worker/dspark_utils.py"
+        },
+        {
+          "line": 251,
+          "pattern": "/vllm_ascend/worker/spec_decode_utils.py"
+        },
+        {
+          "line": 285,
+          "pattern": "/vllm_ascend/models/qwen4_exp/mtp.py"
+        },
+        {
+          "line": 287,
+          "pattern": "/vllm_ascend/models/minimax_m3/minimax_m3_dspark.py"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        },
+        {
+          "line": 296,
+          "pattern": "/vllm_ascend/models/glm5next/mtp.py"
+        },
+        {
+          "line": 300,
+          "pattern": "/vllm_ascend/models/glm5_dspark.py"
+        },
+        {
+          "line": 302,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_dspark.py"
+        },
+        {
+          "line": 303,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_mtp.py"
+        },
+        {
+          "line": 310,
+          "pattern": "/vllm_ascend/models/step5/mtp.py"
+        },
+        {
+          "line": 315,
+          "pattern": "/vllm_ascend/models/llama_eagle3.py"
+        },
+        {
+          "line": 316,
+          "pattern": "/vllm_ascend/models/llama_eagle3_vwn.py"
+        },
+        {
+          "line": 318,
+          "pattern": "/vllm_ascend/models/quarot_utils.py"
+        },
+        {
+          "line": 319,
+          "pattern": "/vllm_ascend/models/qwen3_dflash2.py"
+        },
+        {
+          "line": 320,
+          "pattern": "/vllm_ascend/models/qwen3_dspark.py"
+        }
+      ],
+      "focus": "speculative decoding, graph acceptance and synchronization cost",
+      "basis": "written reviews"
+    },
+    "linfeng-yuan": {
+      "skill": "linfeng-yuan-pr-review",
+      "role": "Committer and path owner",
+      "paths": 95,
+      "entries": [
+        {
+          "line": 98,
+          "pattern": "/vllm_ascend/attention/dsa*.py"
+        },
+        {
+          "line": 150,
+          "pattern": "/vllm_ascend/ops/cv_linear.py"
+        },
+        {
+          "line": 164,
+          "pattern": "/vllm_ascend/ops/packaged_attention.py"
+        },
+        {
+          "line": 168,
+          "pattern": "/vllm_ascend/ops/rope_dsv4.py"
+        },
+        {
+          "line": 172,
+          "pattern": "/vllm_ascend/ops/dsa.py"
+        },
+        {
+          "line": 193,
+          "pattern": "/vllm_ascend/ops/fused_moe"
+        },
+        {
+          "line": 226,
+          "pattern": "/vllm_ascend/config_utils.py"
+        },
+        {
+          "line": 231,
+          "pattern": "/vllm_ascend/platform.py"
+        },
+        {
+          "line": 233,
+          "pattern": "/vllm_ascend/utils.py"
+        },
+        {
+          "line": 246,
+          "pattern": "/vllm_ascend/worker/worker.py"
+        },
+        {
+          "line": 247,
+          "pattern": "/vllm_ascend/worker/device_metadata.py"
+        },
+        {
+          "line": 252,
+          "pattern": "/vllm_ascend/worker/utils.py"
+        },
+        {
+          "line": 288,
+          "pattern": "/vllm_ascend/models/deepseek_v4"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 291,
+          "pattern": "/vllm_ascend/models/deepseek_v41"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        },
+        {
+          "line": 359,
+          "pattern": "/vllm_ascend/third_party/"
+        }
+      ],
+      "focus": "worker startup across pins, real MoE call sites and distributed memory ownership",
+      "basis": "written reviews"
+    },
+    "liqian79": {
+      "skill": "liqian79-pr-review",
+      "role": "Path owner",
+      "paths": 521,
+      "entries": [
+        {
+          "line": 52,
+          "pattern": "/.github/agent-review/L2/doc-quality/"
+        },
+        {
+          "line": 53,
+          "pattern": "/.github/agent-review/L2/model-tutorial/"
+        },
+        {
+          "line": 54,
+          "pattern": "/.github/agent-review/L2/feature-guide/"
+        },
+        {
+          "line": 67,
+          "pattern": "/docs"
+        },
+        {
+          "line": 75,
+          "pattern": "/.readthedocs.yaml"
+        },
+        {
+          "line": 76,
+          "pattern": "/README*"
+        },
+        {
+          "line": 77,
+          "pattern": "/mkdocs.yml"
+        }
+      ],
+      "focus": "support matrices, deployment documentation and reproducible version claims",
+      "basis": "written reviews"
+    },
+    "LookAround0301": {
+      "skill": "lookaround0301-pr-review",
+      "role": "Path owner",
+      "paths": 8,
+      "entries": [
+        {
+          "line": 126,
+          "pattern": "/vllm_ascend/distributed/expert_transfer/"
+        }
+      ],
+      "focus": "expert transfer, real dispatch boundaries and physical stride validation",
+      "basis": "written reviews"
+    },
+    "LostFox11": {
+      "skill": "lostfox11-pr-review",
+      "role": "Path owner",
+      "paths": 1,
+      "entries": [
+        {
+          "line": 269,
+          "pattern": "/vllm_ascend/worker/v2/pp_transport.py"
+        }
+      ],
+      "focus": "pipeline transport, deployment recipes and topology-dependent capacity",
+      "basis": "limited"
+    },
+    "LQDLove": {
+      "skill": "lqdlove-pr-review",
+      "role": "Path owner",
+      "paths": 13,
+      "entries": [
+        {
+          "line": 13,
+          "pattern": "/requirements*"
+        },
+        {
+          "line": 20,
+          "pattern": "/pyproject.toml"
+        },
+        {
+          "line": 64,
+          "pattern": "/Dockerfile*"
+        }
+      ],
+      "focus": "Dependency resolution, packaging metadata and Ascend container builds",
+      "basis": "code-derived"
+    },
+    "lulina": {
+      "skill": "lulina-pr-review",
+      "role": "Path owner",
+      "paths": 5,
+      "entries": [
+        {
+          "line": 326,
+          "pattern": "/vllm_ascend/xlite"
+        }
+      ],
+      "focus": "XLite auxiliary hidden-state selection and cache registration",
+      "basis": "limited"
+    },
+    "menogrey": {
+      "skill": "menogrey-pr-review",
+      "role": "Path owner",
+      "paths": 97,
+      "entries": [
+        {
+          "line": 201,
+          "pattern": "/vllm_ascend/quantization"
+        },
+        {
+          "line": 236,
+          "pattern": "/vllm_ascend/patch"
+        }
+      ],
+      "focus": "recurring CI cost, quantization defaults and patch lifetime",
+      "basis": "written reviews"
+    },
+    "MrZ20": {
+      "skill": "mrz20-pr-review",
+      "role": "Path owner",
+      "paths": 146,
+      "entries": [
+        {
+          "line": 16,
+          "pattern": "/.markdownlint.yaml"
+        },
+        {
+          "line": 18,
+          "pattern": "/.clang-format"
+        },
+        {
+          "line": 31,
+          "pattern": "/.agents/"
+        },
+        {
+          "line": 32,
+          "pattern": "/.claude/"
+        },
+        {
+          "line": 33,
+          "pattern": "/AGENTS.md"
+        },
+        {
+          "line": 34,
+          "pattern": "/CLAUDE.md"
+        },
+        {
+          "line": 35,
+          "pattern": "/GEMINI.md"
+        },
+        {
+          "line": 36,
+          "pattern": "/.github/copilot-instructions.md"
+        },
+        {
+          "line": 43,
+          "pattern": "/.github/agent-review/"
+        },
+        {
+          "line": 44,
+          "pattern": "/.github/workflows/ai_review.yml"
+        },
+        {
+          "line": 45,
+          "pattern": "/.github/workflows/_schedule_ai_review_image_build.yaml"
+        },
+        {
+          "line": 46,
+          "pattern": "/.github/workflows/dockerfiles/Dockerfile.ai-review"
+        },
+        {
+          "line": 47,
+          "pattern": "/.github/workflows/scripts/ai_review.py"
+        },
+        {
+          "line": 48,
+          "pattern": "/.github/workflows/scripts/tests/test_ai_review.py"
+        },
+        {
+          "line": 49,
+          "pattern": "/.github/agent-review/L0/general.md"
+        },
+        {
+          "line": 61,
+          "pattern": "/.github/agent-review/L2/agent-instructions/"
+        },
+        {
+          "line": 68,
+          "pattern": "/docs/source/getting_started"
+        },
+        {
+          "line": 75,
+          "pattern": "/.readthedocs.yaml"
+        },
+        {
+          "line": 77,
+          "pattern": "/mkdocs.yml"
+        },
+        {
+          "line": 80,
+          "pattern": "/examples/"
+        }
+      ],
+      "focus": "AI review automation, CI state transitions and agent instruction scope",
+      "basis": "written reviews"
+    },
+    "nalinaly": {
+      "skill": "nalinaly-pr-review",
+      "role": "Committer",
+      "paths": 0,
+      "entries": [],
+      "focus": "public graph APIs and scoped compute-core limits",
+      "basis": "limited"
+    },
+    "ningjingbengxiaohai": {
+      "skill": "ningjingbengxiaohai-pr-review",
+      "role": "Committer and path owner",
+      "paths": 2,
+      "entries": [
+        {
+          "line": 223,
+          "pattern": "/vllm_ascend/ascend_config.py"
+        },
+        {
+          "line": 228,
+          "pattern": "/vllm_ascend/envs.py"
+        }
+      ],
+      "focus": "configuration naming, activation precision and minimal public controls",
+      "basis": "limited"
+    },
+    "Nothing-98": {
+      "skill": "nothing-98-pr-review",
+      "role": "Path owner",
+      "paths": 29,
+      "entries": [
+        {
+          "line": 152,
+          "pattern": "/vllm_ascend/ops/gbsa.py"
+        },
+        {
+          "line": 277,
+          "pattern": "/vllm_ascend/models/qwen4_exp/"
+        }
+      ],
+      "focus": "Qwen4 GBSA quantization, sparse page layout and query boundaries",
+      "basis": "code-derived"
+    },
+    "nwpu-zxr": {
+      "skill": "nwpu-zxr-pr-review",
+      "role": "Path owner",
+      "paths": 94,
+      "entries": [
+        {
+          "line": 80,
+          "pattern": "/examples/"
+        },
+        {
+          "line": 131,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/kv_p2p"
+        },
+        {
+          "line": 212,
+          "pattern": "/vllm_ascend/core/recompute_scheduler.py"
+        }
+      ],
+      "focus": "recompute continuity, streaming cleanup and peer KV contracts",
+      "basis": "written reviews"
+    },
+    "paulyu12": {
+      "skill": "paulyu12-pr-review",
+      "role": "Committer and path owner",
+      "paths": 9,
+      "entries": [
+        {
+          "line": 140,
+          "pattern": "/vllm_ascend/lora"
+        }
+      ],
+      "focus": "LoRA decoder logits, Punica contraction and Core parity",
+      "basis": "limited"
+    },
+    "pisceskkk": {
+      "skill": "pisceskkk-pr-review",
+      "role": "Committer and path owner",
+      "paths": 36,
+      "entries": [
+        {
+          "line": 91,
+          "pattern": "/vllm_ascend/attention/context_parallel"
+        },
+        {
+          "line": 127,
+          "pattern": "/vllm_ascend/distributed/kvpp.py"
+        },
+        {
+          "line": 132,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/sparse_kv_offload"
+        },
+        {
+          "line": 154,
+          "pattern": "/vllm_ascend/ops/head_parallel.py"
+        },
+        {
+          "line": 179,
+          "pattern": "/vllm_ascend/ops/triton/dcp/"
+        },
+        {
+          "line": 180,
+          "pattern": "/vllm_ascend/ops/triton/pcp_kv_cache.py"
+        },
+        {
+          "line": 198,
+          "pattern": "/vllm_ascend/ops/recurrent_pcp.py"
+        },
+        {
+          "line": 208,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode/pcp_utils.py"
+        },
+        {
+          "line": 226,
+          "pattern": "/vllm_ascend/config_utils.py"
+        },
+        {
+          "line": 231,
+          "pattern": "/vllm_ascend/platform.py"
+        },
+        {
+          "line": 233,
+          "pattern": "/vllm_ascend/utils.py"
+        },
+        {
+          "line": 245,
+          "pattern": "/vllm_ascend/worker/dcp_utils.py"
+        },
+        {
+          "line": 246,
+          "pattern": "/vllm_ascend/worker/worker.py"
+        },
+        {
+          "line": 250,
+          "pattern": "/vllm_ascend/worker/kvpp_cache.py"
+        },
+        {
+          "line": 252,
+          "pattern": "/vllm_ascend/worker/utils.py"
+        },
+        {
+          "line": 266,
+          "pattern": "/vllm_ascend/worker/v2/kvpp.py"
+        },
+        {
+          "line": 268,
+          "pattern": "/vllm_ascend/worker/v2/pcp_manager.py"
+        }
+      ],
+      "focus": "context parallel serving, graph coverage and feature compatibility",
+      "basis": "written reviews"
+    },
+    "QwertyJack": {
+      "skill": "qwertyjack-pr-review",
+      "role": "Path owner",
+      "paths": 47,
+      "entries": [
+        {
+          "line": 118,
+          "pattern": "/vllm_ascend/device/device_op.py"
+        },
+        {
+          "line": 237,
+          "pattern": "/vllm_ascend/patch/platform"
+        },
+        {
+          "line": 279,
+          "pattern": "/vllm_ascend/models/qwen4_exp/model.py"
+        },
+        {
+          "line": 280,
+          "pattern": "/vllm_ascend/models/qwen4_exp/model_state.py"
+        },
+        {
+          "line": 281,
+          "pattern": "/vllm_ascend/models/qwen4_exp/ple.py"
+        },
+        {
+          "line": 282,
+          "pattern": "/vllm_ascend/models/qwen4_exp/ple_embedding.py"
+        },
+        {
+          "line": 283,
+          "pattern": "/vllm_ascend/models/qwen4_exp/ple_quant.py"
+        },
+        {
+          "line": 284,
+          "pattern": "/vllm_ascend/ops/triton/qwen4_exp/ple_lookup.py"
+        },
+        {
+          "line": 292,
+          "pattern": "/vllm_ascend/models/deepseek_v41/engram"
+        }
+      ],
+      "focus": "graph transitions, inherited runner behavior and index arithmetic",
+      "basis": "written reviews"
+    },
+    "realliujiaxu": {
+      "skill": "realliujiaxu-pr-review",
+      "role": "Committer and path owner",
+      "paths": 32,
+      "entries": [
+        {
+          "line": 163,
+          "pattern": "/vllm_ascend/ops/mrope_vit_setup.py"
+        },
+        {
+          "line": 203,
+          "pattern": "/vllm_ascend/worker/v2/sample"
+        },
+        {
+          "line": 286,
+          "pattern": "/vllm_ascend/models/minimax_m3"
+        },
+        {
+          "line": 287,
+          "pattern": "/vllm_ascend/models/minimax_m3/minimax_m3_dspark.py"
+        },
+        {
+          "line": 309,
+          "pattern": "/vllm_ascend/models/step5/"
+        },
+        {
+          "line": 310,
+          "pattern": "/vllm_ascend/models/step5/mtp.py"
+        }
+      ],
+      "focus": "deployment fidelity, pinned cache APIs and temporary scheduler patches",
+      "basis": "written reviews"
+    },
+    "recky-c": {
+      "skill": "recky-c-pr-review",
+      "role": "Path owner",
+      "paths": 13,
+      "entries": [
+        {
+          "line": 91,
+          "pattern": "/vllm_ascend/attention/context_parallel"
+        },
+        {
+          "line": 127,
+          "pattern": "/vllm_ascend/distributed/kvpp.py"
+        },
+        {
+          "line": 250,
+          "pattern": "/vllm_ascend/worker/kvpp_cache.py"
+        },
+        {
+          "line": 266,
+          "pattern": "/vllm_ascend/worker/v2/kvpp.py"
+        }
+      ],
+      "focus": "physical KV views, shared allocation and backend capability boundaries",
+      "basis": "written reviews"
+    },
+    "Ronald1995": {
+      "skill": "ronald1995-pr-review",
+      "role": "Committer and path owner",
+      "paths": 41,
+      "entries": [
+        {
+          "line": 70,
+          "pattern": "/docs/source/user_guide/feature_guide/rl.md"
+        },
+        {
+          "line": 71,
+          "pattern": "/docs/source/user_guide/feature_guide/batch_invariance.md"
+        },
+        {
+          "line": 81,
+          "pattern": "/examples/rl/"
+        },
+        {
+          "line": 100,
+          "pattern": "/vllm_ascend/attention/fa3_v1.py"
+        },
+        {
+          "line": 119,
+          "pattern": "/vllm_ascend/device_allocator"
+        },
+        {
+          "line": 128,
+          "pattern": "/vllm_ascend/distributed/weight_transfer"
+        },
+        {
+          "line": 178,
+          "pattern": "/vllm_ascend/ops/triton/batch_invariant"
+        },
+        {
+          "line": 225,
+          "pattern": "/vllm_ascend/batch_invariant.py"
+        },
+        {
+          "line": 226,
+          "pattern": "/vllm_ascend/config_utils.py"
+        },
+        {
+          "line": 231,
+          "pattern": "/vllm_ascend/platform.py"
+        },
+        {
+          "line": 233,
+          "pattern": "/vllm_ascend/utils.py"
+        },
+        {
+          "line": 246,
+          "pattern": "/vllm_ascend/worker/worker.py"
+        },
+        {
+          "line": 252,
+          "pattern": "/vllm_ascend/worker/utils.py"
+        },
+        {
+          "line": 337,
+          "pattern": "/tests/e2e/common/rlhf/"
+        }
+      ],
+      "focus": "weight reload, host storage lifetime and batch-invariant performance",
+      "basis": "written reviews"
+    },
+    "shaopeng-666": {
+      "skill": "shaopeng-666-pr-review",
+      "role": "Path owner",
+      "paths": 33,
+      "entries": [
+        {
+          "line": 148,
+          "pattern": "/vllm_ascend/ops/causal_conv1d.py"
+        },
+        {
+          "line": 149,
+          "pattern": "/vllm_ascend/ops/conv.py"
+        },
+        {
+          "line": 152,
+          "pattern": "/vllm_ascend/ops/gbsa.py"
+        },
+        {
+          "line": 153,
+          "pattern": "/vllm_ascend/ops/gdn_checkpoint.py"
+        },
+        {
+          "line": 165,
+          "pattern": "/vllm_ascend/ops/qwen2_decoder.py"
+        },
+        {
+          "line": 277,
+          "pattern": "/vllm_ascend/models/qwen4_exp/"
+        }
+      ],
+      "focus": "Qwen4Exp union prefill and the lifetime of sparse input preparation",
+      "basis": "limited"
+    },
+    "ShyRa1n": {
+      "skill": "shyra1n-pr-review",
+      "role": "Committer and path owner",
+      "paths": 569,
+      "entries": [
+        {
+          "line": 38,
+          "pattern": "/vllm_ascend/ops/AGENTS.md"
+        },
+        {
+          "line": 56,
+          "pattern": "/.github/agent-review/L2/speculative-decoding-common/"
+        },
+        {
+          "line": 58,
+          "pattern": "/.github/agent-review/L2/replay-ssm/"
+        },
+        {
+          "line": 59,
+          "pattern": "/.github/agent-review/L2/triton/"
+        },
+        {
+          "line": 60,
+          "pattern": "/.github/agent-review/L2/tilelang/"
+        },
+        {
+          "line": 93,
+          "pattern": "/vllm_ascend/attention/gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 94,
+          "pattern": "/vllm_ascend/attention/recoverssm_gdn.py"
+        },
+        {
+          "line": 95,
+          "pattern": "/vllm_ascend/attention/recoverssm_metadata.py"
+        },
+        {
+          "line": 171,
+          "pattern": "/vllm_ascend/ops/triton_ple.py"
+        },
+        {
+          "line": 175,
+          "pattern": "/vllm_ascend/ops/tilelang/"
+        },
+        {
+          "line": 176,
+          "pattern": "/vllm_ascend/ops/triton"
+        },
+        {
+          "line": 183,
+          "pattern": "/vllm_ascend/ops/kda_recoverssm_records.py"
+        },
+        {
+          "line": 196,
+          "pattern": "/vllm_ascend/ops/kimi_kda.py"
+        },
+        {
+          "line": 238,
+          "pattern": "/vllm_ascend/patch/platform/patch_replayssm_config.py"
+        },
+        {
+          "line": 297,
+          "pattern": "/vllm_ascend/models/glm5next/kda.py"
+        },
+        {
+          "line": 298,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_config.py"
+        },
+        {
+          "line": 299,
+          "pattern": "/vllm_ascend/models/glm5next/recoverssm_metadata.py"
+        },
+        {
+          "line": 304,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_config.py"
+        },
+        {
+          "line": 305,
+          "pattern": "/vllm_ascend/models/kimi_k3/recoverssm_metadata.py"
+        },
+        {
+          "line": 308,
+          "pattern": "/vllm_ascend/models/qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 340,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/"
+        },
+        {
+          "line": 341,
+          "pattern": "/tests/e2e/nightly/single_node/ops/tilelang/"
+        },
+        {
+          "line": 342,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/test_gdn_recoverssm_context_npu.py"
+        },
+        {
+          "line": 343,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/gdn_recoverssm_test_utils.py"
+        },
+        {
+          "line": 344,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_compact_conv_state_npu.py"
+        },
+        {
+          "line": 345,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_commit_npu.py"
+        },
+        {
+          "line": 346,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_verify_npu.py"
+        },
+        {
+          "line": 347,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_npu.py"
+        },
+        {
+          "line": 348,
+          "pattern": "/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_prepare_commit_plan_npu.py"
+        },
+        {
+          "line": 349,
+          "pattern": "/tests/e2e/pull_request/four_card/test_qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 350,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_config.py"
+        },
+        {
+          "line": 351,
+          "pattern": "/tests/ut/models/test_glm5next_recoverssm_metadata.py"
+        },
+        {
+          "line": 352,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_config.py"
+        },
+        {
+          "line": 353,
+          "pattern": "/tests/ut/models/test_kimi_recoverssm_metadata.py"
+        },
+        {
+          "line": 354,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_config.py"
+        },
+        {
+          "line": 355,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_metadata.py"
+        },
+        {
+          "line": 356,
+          "pattern": "/tests/ut/ops/test_kimi_kda_recoverssm.py"
+        }
+      ],
+      "focus": "Triton and TileLang dispatch, numerical parity, dynamic JIT cost and operator tests",
+      "basis": "written reviews"
+    },
+    "SijieFu": {
+      "skill": "sijiefu-pr-review",
+      "role": "Path owner",
+      "paths": 5,
+      "entries": [
+        {
+          "line": 326,
+          "pattern": "/vllm_ascend/xlite"
+        }
+      ],
+      "focus": "xlite binary compatibility, hybrid adapters and block table conversion",
+      "basis": "written reviews"
+    },
+    "slippersss": {
+      "skill": "slippersss-pr-review",
+      "role": "Path owner",
+      "paths": 60,
+      "entries": [
+        {
+          "line": 56,
+          "pattern": "/.github/agent-review/L2/speculative-decoding-common/"
+        },
+        {
+          "line": 57,
+          "pattern": "/.github/agent-review/L2/speculative-decoding/"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 248,
+          "pattern": "/vllm_ascend/worker/dspark_utils.py"
+        },
+        {
+          "line": 251,
+          "pattern": "/vllm_ascend/worker/spec_decode_utils.py"
+        },
+        {
+          "line": 285,
+          "pattern": "/vllm_ascend/models/qwen4_exp/mtp.py"
+        },
+        {
+          "line": 287,
+          "pattern": "/vllm_ascend/models/minimax_m3/minimax_m3_dspark.py"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        },
+        {
+          "line": 296,
+          "pattern": "/vllm_ascend/models/glm5next/mtp.py"
+        },
+        {
+          "line": 300,
+          "pattern": "/vllm_ascend/models/glm5_dspark.py"
+        },
+        {
+          "line": 302,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_dspark.py"
+        },
+        {
+          "line": 303,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_mtp.py"
+        },
+        {
+          "line": 310,
+          "pattern": "/vllm_ascend/models/step5/mtp.py"
+        },
+        {
+          "line": 315,
+          "pattern": "/vllm_ascend/models/llama_eagle3.py"
+        },
+        {
+          "line": 316,
+          "pattern": "/vllm_ascend/models/llama_eagle3_vwn.py"
+        },
+        {
+          "line": 318,
+          "pattern": "/vllm_ascend/models/quarot_utils.py"
+        },
+        {
+          "line": 319,
+          "pattern": "/vllm_ascend/models/qwen3_dflash2.py"
+        },
+        {
+          "line": 320,
+          "pattern": "/vllm_ascend/models/qwen3_dspark.py"
+        }
+      ],
+      "focus": "draft replay metadata, adaptive verification and isolating performance effects",
+      "basis": "written reviews"
+    },
+    "SOMEONEUNSEEN": {
+      "skill": "someoneunseen-pr-review",
+      "role": "Path owner",
+      "paths": 55,
+      "entries": [
+        {
+          "line": 332,
+          "pattern": "/recipes/"
+        }
+      ],
+      "focus": "Deployment recipes, variant expansion and multi-host launch order",
+      "basis": "written reviews"
+    },
+    "Tflowers-0129": {
+      "skill": "tflowers-0129-pr-review",
+      "role": "Committer and path owner",
+      "paths": 192,
+      "entries": [
+        {
+          "line": 117,
+          "pattern": "/vllm_ascend/device"
+        },
+        {
+          "line": 193,
+          "pattern": "/vllm_ascend/ops/fused_moe"
+        },
+        {
+          "line": 201,
+          "pattern": "/vllm_ascend/quantization"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 226,
+          "pattern": "/vllm_ascend/config_utils.py"
+        },
+        {
+          "line": 231,
+          "pattern": "/vllm_ascend/platform.py"
+        },
+        {
+          "line": 233,
+          "pattern": "/vllm_ascend/utils.py"
+        },
+        {
+          "line": 246,
+          "pattern": "/vllm_ascend/worker/worker.py"
+        },
+        {
+          "line": 252,
+          "pattern": "/vllm_ascend/worker/utils.py"
+        },
+        {
+          "line": 262,
+          "pattern": "/vllm_ascend/worker/v2/block_table.py"
+        },
+        {
+          "line": 323,
+          "pattern": "/vllm_ascend/_310p"
+        }
+      ],
+      "focus": "fresh-worker startup, mixed MoE routes, compiled state and minimal production regressions",
+      "basis": "written reviews"
+    },
+    "tgrhn": {
+      "skill": "tgrhn-pr-review",
+      "role": "Path owner",
+      "paths": 3,
+      "entries": [
+        {
+          "line": 307,
+          "pattern": "/vllm_ascend/models/mistral_large4/"
+        }
+      ],
+      "focus": "Mistral Large 4 shared indexers, pipeline partitions and expert metadata",
+      "basis": "code-derived"
+    },
+    "voidvelocity": {
+      "skill": "voidvelocity-pr-review",
+      "role": "Path owner",
+      "paths": 9,
+      "entries": [
+        {
+          "line": 140,
+          "pattern": "/vllm_ascend/lora"
+        }
+      ],
+      "focus": "MoE LoRA placement, idle-rank replay and dispatcher ownership",
+      "basis": "written reviews"
+    },
+    "Wangbei25": {
+      "skill": "wangbei25-pr-review",
+      "role": "Path owner",
+      "paths": 1,
+      "entries": [
+        {
+          "line": 167,
+          "pattern": "/vllm_ascend/ops/rel_pos_attention.py"
+        }
+      ],
+      "focus": "Vision relative-position bias, attention reshaping and BNSD layout",
+      "basis": "code-derived"
+    },
+    "wangxiaoteng888": {
+      "skill": "wangxiaoteng888-pr-review",
+      "role": "Path owner",
+      "paths": 93,
+      "entries": [
+        {
+          "line": 80,
+          "pattern": "/examples/"
+        },
+        {
+          "line": 131,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/kv_p2p"
+        }
+      ],
+      "focus": "Mooncake layerwise transfer, metadata reuse and update overhead",
+      "basis": "written reviews"
+    },
+    "wangxiyuan": {
+      "skill": "wangxiyuan-pr-review",
+      "role": "Committer and path owner",
+      "paths": 530,
+      "entries": [
+        {
+          "line": 4,
+          "pattern": "/.gemini"
+        },
+        {
+          "line": 6,
+          "pattern": "/.github/CODEOWNERS"
+        },
+        {
+          "line": 19,
+          "pattern": "/setup.py"
+        },
+        {
+          "line": 20,
+          "pattern": "/pyproject.toml"
+        },
+        {
+          "line": 25,
+          "pattern": "/CONTRIBUTING.md"
+        },
+        {
+          "line": 26,
+          "pattern": "/CODE_OF_CONDUCT.md"
+        },
+        {
+          "line": 27,
+          "pattern": "/LICENSE"
+        },
+        {
+          "line": 28,
+          "pattern": "/DCO"
+        },
+        {
+          "line": 40,
+          "pattern": "/vllm_ascend/worker/AGENTS.md"
+        },
+        {
+          "line": 43,
+          "pattern": "/.github/agent-review/"
+        },
+        {
+          "line": 44,
+          "pattern": "/.github/workflows/ai_review.yml"
+        },
+        {
+          "line": 45,
+          "pattern": "/.github/workflows/_schedule_ai_review_image_build.yaml"
+        },
+        {
+          "line": 46,
+          "pattern": "/.github/workflows/dockerfiles/Dockerfile.ai-review"
+        },
+        {
+          "line": 47,
+          "pattern": "/.github/workflows/scripts/ai_review.py"
+        },
+        {
+          "line": 48,
+          "pattern": "/.github/workflows/scripts/tests/test_ai_review.py"
+        },
+        {
+          "line": 49,
+          "pattern": "/.github/agent-review/L0/general.md"
+        },
+        {
+          "line": 50,
+          "pattern": "/.github/agent-review/L1/"
+        },
+        {
+          "line": 55,
+          "pattern": "/.github/agent-review/L2/release-note/"
+        },
+        {
+          "line": 72,
+          "pattern": "/docs/source/community/contributors.md"
+        },
+        {
+          "line": 222,
+          "pattern": "/vllm_ascend/__init__.py"
+        },
+        {
+          "line": 229,
+          "pattern": "/vllm_ascend/logger.py"
+        },
+        {
+          "line": 329,
+          "pattern": "/release_notes/"
+        },
+        {
+          "line": 378,
+          "pattern": "/benchmarks"
+        }
+      ],
+      "focus": "release provenance, wheel availability, packaging and upstream ownership",
+      "basis": "written reviews"
+    },
+    "wei-yubo": {
+      "skill": "wei-yubo-pr-review",
+      "role": "Path owner",
+      "paths": 13,
+      "entries": [
+        {
+          "line": 211,
+          "pattern": "/vllm_ascend/core"
+        }
+      ],
+      "focus": "Scheduler queue selection, local prefix admission and recomputation",
+      "basis": "code-derived"
+    },
+    "weiguihua2": {
+      "skill": "weiguihua2-pr-review",
+      "role": "Committer and path owner",
+      "paths": 44,
+      "entries": [
+        {
+          "line": 91,
+          "pattern": "/vllm_ascend/attention/context_parallel"
+        },
+        {
+          "line": 127,
+          "pattern": "/vllm_ascend/distributed/kvpp.py"
+        },
+        {
+          "line": 132,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/sparse_kv_offload"
+        },
+        {
+          "line": 137,
+          "pattern": "/vllm_ascend/hisparse"
+        },
+        {
+          "line": 179,
+          "pattern": "/vllm_ascend/ops/triton/dcp/"
+        },
+        {
+          "line": 180,
+          "pattern": "/vllm_ascend/ops/triton/pcp_kv_cache.py"
+        },
+        {
+          "line": 198,
+          "pattern": "/vllm_ascend/ops/recurrent_pcp.py"
+        },
+        {
+          "line": 208,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode/pcp_utils.py"
+        },
+        {
+          "line": 245,
+          "pattern": "/vllm_ascend/worker/dcp_utils.py"
+        },
+        {
+          "line": 250,
+          "pattern": "/vllm_ascend/worker/kvpp_cache.py"
+        },
+        {
+          "line": 266,
+          "pattern": "/vllm_ascend/worker/v2/kvpp.py"
+        },
+        {
+          "line": 268,
+          "pattern": "/vllm_ascend/worker/v2/pcp_manager.py"
+        }
+      ],
+      "focus": "HiSparse hot paths, rank agreement and CI execution",
+      "basis": "written reviews"
+    },
+    "weijinqian0": {
+      "skill": "weijinqian0-pr-review",
+      "role": "Committer and path owner",
+      "paths": 692,
+      "entries": [
+        {
+          "line": 98,
+          "pattern": "/vllm_ascend/attention/dsa*.py"
+        },
+        {
+          "line": 103,
+          "pattern": "/vllm_ascend/attention/indexer.py"
+        },
+        {
+          "line": 104,
+          "pattern": "/vllm_ascend/attention/indexer_kpool.py"
+        },
+        {
+          "line": 119,
+          "pattern": "/vllm_ascend/device_allocator"
+        },
+        {
+          "line": 122,
+          "pattern": "/vllm_ascend/distributed"
+        },
+        {
+          "line": 124,
+          "pattern": "/vllm_ascend/distributed/ec_transfer"
+        },
+        {
+          "line": 129,
+          "pattern": "/vllm_ascend/distributed/kv_transfer"
+        },
+        {
+          "line": 130,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/kv_pool"
+        },
+        {
+          "line": 132,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/sparse_kv_offload"
+        },
+        {
+          "line": 193,
+          "pattern": "/vllm_ascend/ops/fused_moe"
+        },
+        {
+          "line": 329,
+          "pattern": "/release_notes/"
+        }
+      ],
+      "focus": "KV transfer, bounded replay and compiler integration",
+      "basis": "written reviews"
+    },
+    "wenjinhust": {
+      "skill": "wenjinhust-pr-review",
+      "role": "Path owner",
+      "paths": 55,
+      "entries": [
+        {
+          "line": 229,
+          "pattern": "/vllm_ascend/logger.py"
+        },
+        {
+          "line": 362,
+          "pattern": "/vllm_ascend/observability"
+        },
+        {
+          "line": 363,
+          "pattern": "/vllm_ascend/observability/ms_metrics"
+        }
+      ],
+      "focus": "Runtime Guard evidence and metric attribution",
+      "basis": "written reviews"
+    },
+    "wenjun91": {
+      "skill": "wenjun91-pr-review",
+      "role": "Path owner",
+      "paths": 520,
+      "entries": [
+        {
+          "line": 335,
+          "pattern": "/tests/"
+        },
+        {
+          "line": 338,
+          "pattern": "/tests/e2e/nightly"
+        },
+        {
+          "line": 349,
+          "pattern": "/tests/e2e/pull_request/four_card/test_qwen_gdn_recoverssm.py"
+        },
+        {
+          "line": 354,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_config.py"
+        },
+        {
+          "line": 355,
+          "pattern": "/tests/ut/models/test_qwen_gdn_recoverssm_metadata.py"
+        }
+      ],
+      "focus": "CI fixture shutdown and deployment stability",
+      "basis": "written reviews"
+    },
+    "winson-00178005": {
+      "skill": "winson-00178005-pr-review",
+      "role": "Committer and path owner",
+      "paths": 13,
+      "entries": [
+        {
+          "line": 13,
+          "pattern": "/requirements*"
+        },
+        {
+          "line": 20,
+          "pattern": "/pyproject.toml"
+        },
+        {
+          "line": 64,
+          "pattern": "/Dockerfile*"
+        }
+      ],
+      "focus": "padding safety, precise assertions and recovery retries",
+      "basis": "written reviews"
+    },
+    "wxsIcey": {
+      "skill": "wxsicey-pr-review",
+      "role": "Committer and path owner",
+      "paths": 120,
+      "entries": [
+        {
+          "line": 37,
+          "pattern": "/vllm_ascend/AGENTS.md"
+        },
+        {
+          "line": 39,
+          "pattern": "/vllm_ascend/patch/AGENTS.md"
+        },
+        {
+          "line": 113,
+          "pattern": "/vllm_ascend/compilation"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 226,
+          "pattern": "/vllm_ascend/config_utils.py"
+        },
+        {
+          "line": 231,
+          "pattern": "/vllm_ascend/platform.py"
+        },
+        {
+          "line": 233,
+          "pattern": "/vllm_ascend/utils.py"
+        },
+        {
+          "line": 236,
+          "pattern": "/vllm_ascend/patch"
+        },
+        {
+          "line": 246,
+          "pattern": "/vllm_ascend/worker/worker.py"
+        },
+        {
+          "line": 248,
+          "pattern": "/vllm_ascend/worker/dspark_utils.py"
+        },
+        {
+          "line": 251,
+          "pattern": "/vllm_ascend/worker/spec_decode_utils.py"
+        },
+        {
+          "line": 252,
+          "pattern": "/vllm_ascend/worker/utils.py"
+        }
+      ],
+      "focus": "patch lifetime, upstream ownership and runner compatibility",
+      "basis": "written reviews"
+    },
+    "wzx0726": {
+      "skill": "wzx0726-pr-review",
+      "role": "Path owner",
+      "paths": 23,
+      "entries": [
+        {
+          "line": 91,
+          "pattern": "/vllm_ascend/attention/context_parallel"
+        },
+        {
+          "line": 179,
+          "pattern": "/vllm_ascend/ops/triton/dcp/"
+        },
+        {
+          "line": 180,
+          "pattern": "/vllm_ascend/ops/triton/pcp_kv_cache.py"
+        },
+        {
+          "line": 198,
+          "pattern": "/vllm_ascend/ops/recurrent_pcp.py"
+        },
+        {
+          "line": 208,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode/pcp_utils.py"
+        },
+        {
+          "line": 245,
+          "pattern": "/vllm_ascend/worker/dcp_utils.py"
+        },
+        {
+          "line": 268,
+          "pattern": "/vllm_ascend/worker/v2/pcp_manager.py"
+        }
+      ],
+      "focus": "Context-parallel index pages, scales and collectives",
+      "basis": "written reviews"
+    },
+    "xuanbozzz": {
+      "skill": "xuanbozzz-pr-review",
+      "role": "Path owner",
+      "paths": 8,
+      "entries": [
+        {
+          "line": 126,
+          "pattern": "/vllm_ascend/distributed/expert_transfer/"
+        }
+      ],
+      "focus": "DSpark expert pools, LRC policy and transfer accounting",
+      "basis": "written reviews"
+    },
+    "xuchi-0808": {
+      "skill": "xuchi-0808-pr-review",
+      "role": "Path owner",
+      "paths": 5,
+      "entries": [
+        {
+          "line": 159,
+          "pattern": "/vllm_ascend/ops/linear.py"
+        },
+        {
+          "line": 173,
+          "pattern": "/vllm_ascend/ops/linear_op.py"
+        },
+        {
+          "line": 174,
+          "pattern": "/vllm_ascend/ops/vocab_parallel_embedding.py"
+        },
+        {
+          "line": 207,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode/lmhead_tp_utils.py"
+        },
+        {
+          "line": 267,
+          "pattern": "/vllm_ascend/worker/v2/model_runner.py"
+        }
+      ],
+      "focus": "Fine-grained TP, collective participation and effective config",
+      "basis": "written reviews"
+    },
+    "YangShuai52": {
+      "skill": "yangshuai52-pr-review",
+      "role": "Path owner",
+      "paths": 70,
+      "entries": [
+        {
+          "line": 323,
+          "pattern": "/vllm_ascend/_310p"
+        }
+      ],
+      "focus": "310P execution and operator ownership",
+      "basis": "written reviews"
+    },
+    "yangsonglin13": {
+      "skill": "yangsonglin13-pr-review",
+      "role": "Path owner",
+      "paths": 16,
+      "entries": [
+        {
+          "line": 69,
+          "pattern": "/docs/source/user_guide/feature_guide/rfork.md"
+        },
+        {
+          "line": 82,
+          "pattern": "/examples/rfork/"
+        },
+        {
+          "line": 383,
+          "pattern": "/vllm_ascend/model_loader/rfork/"
+        }
+      ],
+      "focus": "RFork checkpoint identity, distributed fallback and seed leases",
+      "basis": "code-derived"
+    },
+    "yangwei-7252": {
+      "skill": "yangwei-7252-pr-review",
+      "role": "Path owner",
+      "paths": 3,
+      "entries": [
+        {
+          "line": 159,
+          "pattern": "/vllm_ascend/ops/linear.py"
+        },
+        {
+          "line": 173,
+          "pattern": "/vllm_ascend/ops/linear_op.py"
+        },
+        {
+          "line": 174,
+          "pattern": "/vllm_ascend/ops/vocab_parallel_embedding.py"
+        }
+      ],
+      "focus": "Linear layouts, eager memory and projection parallelism",
+      "basis": "written reviews"
+    },
+    "Yikun": {
+      "skill": "yikun-pr-review",
+      "role": "Committer",
+      "paths": 0,
+      "entries": [],
+      "focus": "documentation placement, executable examples and release clarity",
+      "basis": "written reviews"
+    },
+    "yilunh998": {
+      "skill": "yilunh998-pr-review",
+      "role": "Path owner",
+      "paths": 29,
+      "entries": [
+        {
+          "line": 382,
+          "pattern": "/vllm_ascend/model_loader"
+        }
+      ],
+      "focus": "Checkpoint snapshots and complete weight restoration",
+      "basis": "limited"
+    },
+    "yiz-liu": {
+      "skill": "yiz-liu-pr-review",
+      "role": "Committer and path owner",
+      "paths": 426,
+      "entries": [
+        {
+          "line": 113,
+          "pattern": "/vllm_ascend/compilation"
+        },
+        {
+          "line": 114,
+          "pattern": "/vllm_ascend/compilation/static_kernel.py"
+        },
+        {
+          "line": 176,
+          "pattern": "/vllm_ascend/ops/triton"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 215,
+          "pattern": "/vllm_ascend/core/kv_cache_config_builder.py"
+        },
+        {
+          "line": 217,
+          "pattern": "/vllm_ascend/core/kv_cache_interface.py"
+        },
+        {
+          "line": 218,
+          "pattern": "/vllm_ascend/core/kv_cache_placement.py"
+        },
+        {
+          "line": 219,
+          "pattern": "/vllm_ascend/core/single_type_kv_cache_manager.py"
+        },
+        {
+          "line": 224,
+          "pattern": "/vllm_ascend/ascend_forward_context.py"
+        },
+        {
+          "line": 249,
+          "pattern": "/vllm_ascend/worker/encoder_acl_graph.py"
+        },
+        {
+          "line": 260,
+          "pattern": "/vllm_ascend/worker/v2/aclgraph_utils.py"
+        },
+        {
+          "line": 264,
+          "pattern": "/vllm_ascend/worker/v2/input_batch.py"
+        },
+        {
+          "line": 267,
+          "pattern": "/vllm_ascend/worker/v2/model_runner.py"
+        },
+        {
+          "line": 270,
+          "pattern": "/vllm_ascend/worker/v2/states.py"
+        }
+      ],
+      "focus": "baseline scope, upstream contracts and graph migration",
+      "basis": "written reviews"
+    },
+    "yzeyu71": {
+      "skill": "yzeyu71-pr-review",
+      "role": "Path owner",
+      "paths": 5,
+      "entries": [
+        {
+          "line": 215,
+          "pattern": "/vllm_ascend/core/kv_cache_config_builder.py"
+        },
+        {
+          "line": 217,
+          "pattern": "/vllm_ascend/core/kv_cache_interface.py"
+        },
+        {
+          "line": 218,
+          "pattern": "/vllm_ascend/core/kv_cache_placement.py"
+        },
+        {
+          "line": 219,
+          "pattern": "/vllm_ascend/core/single_type_kv_cache_manager.py"
+        },
+        {
+          "line": 265,
+          "pattern": "/vllm_ascend/worker/v2/kv_connector.py"
+        }
+      ],
+      "focus": "KV planner interfaces and scheduler compatibility",
+      "basis": "written reviews"
+    },
+    "z00995494": {
+      "skill": "z00995494-pr-review",
+      "role": "Path owner",
+      "paths": 2,
+      "entries": [
+        {
+          "line": 145,
+          "pattern": "/vllm_ascend/ops/agmm.py"
+        },
+        {
+          "line": 162,
+          "pattern": "/vllm_ascend/ops/mmrs.py"
+        }
+      ],
+      "focus": "Sequence-parallel layouts and AGMM eligibility",
+      "basis": "written reviews"
+    },
+    "zhangsicheng5": {
+      "skill": "zhangsicheng5-pr-review",
+      "role": "Path owner",
+      "paths": 4,
+      "entries": [
+        {
+          "line": 132,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/sparse_kv_offload"
+        }
+      ],
+      "focus": "Sparse KV offload, delayed D2H ownership and slot retirement",
+      "basis": "written reviews"
+    },
+    "zhangwenTao140": {
+      "skill": "zhangwentao140-pr-review",
+      "role": "Path owner",
+      "paths": 3,
+      "entries": [
+        {
+          "line": 307,
+          "pattern": "/vllm_ascend/models/mistral_large4/"
+        }
+      ],
+      "focus": "Mistral device fallback and FP8 cache integration",
+      "basis": "limited"
+    },
+    "zhangxinyuehfad": {
+      "skill": "zhangxinyuehfad-pr-review",
+      "role": "Committer and path owner",
+      "paths": 374,
+      "entries": [
+        {
+          "line": 5,
+          "pattern": "/.github"
+        },
+        {
+          "line": 7,
+          "pattern": "/tools"
+        },
+        {
+          "line": 8,
+          "pattern": "/.gitignore"
+        },
+        {
+          "line": 9,
+          "pattern": "/.pre-commit-config.yaml"
+        },
+        {
+          "line": 10,
+          "pattern": "/codecov.yml"
+        },
+        {
+          "line": 11,
+          "pattern": "/format.sh"
+        },
+        {
+          "line": 12,
+          "pattern": "/mypy.ini"
+        },
+        {
+          "line": 13,
+          "pattern": "/requirements*"
+        },
+        {
+          "line": 14,
+          "pattern": "/typos.toml"
+        },
+        {
+          "line": 15,
+          "pattern": "/packages.txt"
+        },
+        {
+          "line": 17,
+          "pattern": "/.gitleaks.toml"
+        },
+        {
+          "line": 21,
+          "pattern": "/collect_env.py"
+        },
+        {
+          "line": 31,
+          "pattern": "/.agents/"
+        },
+        {
+          "line": 51,
+          "pattern": "/.github/agent-review/L2/ci/"
+        },
+        {
+          "line": 64,
+          "pattern": "/Dockerfile*"
+        }
+      ],
+      "focus": "CI selection, runner assets and documentation checks",
+      "basis": "written reviews"
+    },
+    "zhaochuang001": {
+      "skill": "zhaochuang001-pr-review",
+      "role": "Path owner",
+      "paths": 26,
+      "entries": [
+        {
+          "line": 91,
+          "pattern": "/vllm_ascend/attention/context_parallel"
+        },
+        {
+          "line": 127,
+          "pattern": "/vllm_ascend/distributed/kvpp.py"
+        },
+        {
+          "line": 179,
+          "pattern": "/vllm_ascend/ops/triton/dcp/"
+        },
+        {
+          "line": 180,
+          "pattern": "/vllm_ascend/ops/triton/pcp_kv_cache.py"
+        },
+        {
+          "line": 198,
+          "pattern": "/vllm_ascend/ops/recurrent_pcp.py"
+        },
+        {
+          "line": 208,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode/pcp_utils.py"
+        },
+        {
+          "line": 245,
+          "pattern": "/vllm_ascend/worker/dcp_utils.py"
+        },
+        {
+          "line": 250,
+          "pattern": "/vllm_ascend/worker/kvpp_cache.py"
+        },
+        {
+          "line": 266,
+          "pattern": "/vllm_ascend/worker/v2/kvpp.py"
+        },
+        {
+          "line": 268,
+          "pattern": "/vllm_ascend/worker/v2/pcp_manager.py"
+        }
+      ],
+      "focus": "Cross-component contracts, stale state and forward progress",
+      "basis": "written reviews"
+    },
+    "zhenwenqi2024": {
+      "skill": "zhenwenqi2024-pr-review",
+      "role": "Committer and path owner",
+      "paths": 620,
+      "entries": [
+        {
+          "line": 91,
+          "pattern": "/vllm_ascend/attention/context_parallel"
+        },
+        {
+          "line": 132,
+          "pattern": "/vllm_ascend/distributed/kv_transfer/sparse_kv_offload"
+        },
+        {
+          "line": 137,
+          "pattern": "/vllm_ascend/hisparse"
+        },
+        {
+          "line": 179,
+          "pattern": "/vllm_ascend/ops/triton/dcp/"
+        },
+        {
+          "line": 180,
+          "pattern": "/vllm_ascend/ops/triton/pcp_kv_cache.py"
+        },
+        {
+          "line": 193,
+          "pattern": "/vllm_ascend/ops/fused_moe"
+        },
+        {
+          "line": 198,
+          "pattern": "/vllm_ascend/ops/recurrent_pcp.py"
+        },
+        {
+          "line": 203,
+          "pattern": "/vllm_ascend/worker/v2/sample"
+        },
+        {
+          "line": 206,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode"
+        },
+        {
+          "line": 208,
+          "pattern": "/vllm_ascend/worker/v2/spec_decode/pcp_utils.py"
+        },
+        {
+          "line": 215,
+          "pattern": "/vllm_ascend/core/kv_cache_config_builder.py"
+        },
+        {
+          "line": 217,
+          "pattern": "/vllm_ascend/core/kv_cache_interface.py"
+        },
+        {
+          "line": 218,
+          "pattern": "/vllm_ascend/core/kv_cache_placement.py"
+        },
+        {
+          "line": 219,
+          "pattern": "/vllm_ascend/core/single_type_kv_cache_manager.py"
+        },
+        {
+          "line": 226,
+          "pattern": "/vllm_ascend/config_utils.py"
+        },
+        {
+          "line": 231,
+          "pattern": "/vllm_ascend/platform.py"
+        },
+        {
+          "line": 233,
+          "pattern": "/vllm_ascend/utils.py"
+        },
+        {
+          "line": 245,
+          "pattern": "/vllm_ascend/worker/dcp_utils.py"
+        },
+        {
+          "line": 246,
+          "pattern": "/vllm_ascend/worker/worker.py"
+        },
+        {
+          "line": 248,
+          "pattern": "/vllm_ascend/worker/dspark_utils.py"
+        },
+        {
+          "line": 251,
+          "pattern": "/vllm_ascend/worker/spec_decode_utils.py"
+        },
+        {
+          "line": 252,
+          "pattern": "/vllm_ascend/worker/utils.py"
+        },
+        {
+          "line": 261,
+          "pattern": "/vllm_ascend/worker/v2/attn_utils.py"
+        },
+        {
+          "line": 267,
+          "pattern": "/vllm_ascend/worker/v2/model_runner.py"
+        },
+        {
+          "line": 268,
+          "pattern": "/vllm_ascend/worker/v2/pcp_manager.py"
+        },
+        {
+          "line": 285,
+          "pattern": "/vllm_ascend/models/qwen4_exp/mtp.py"
+        },
+        {
+          "line": 287,
+          "pattern": "/vllm_ascend/models/minimax_m3/minimax_m3_dspark.py"
+        },
+        {
+          "line": 289,
+          "pattern": "/vllm_ascend/models/deepseek_v4/dspark.py"
+        },
+        {
+          "line": 290,
+          "pattern": "/vllm_ascend/models/deepseek_v4/mtp.py"
+        },
+        {
+          "line": 293,
+          "pattern": "/vllm_ascend/models/deepseek_v41/dspark.py"
+        },
+        {
+          "line": 294,
+          "pattern": "/vllm_ascend/models/deepseek_mtp.py"
+        },
+        {
+          "line": 296,
+          "pattern": "/vllm_ascend/models/glm5next/mtp.py"
+        },
+        {
+          "line": 300,
+          "pattern": "/vllm_ascend/models/glm5_dspark.py"
+        },
+        {
+          "line": 302,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_dspark.py"
+        },
+        {
+          "line": 303,
+          "pattern": "/vllm_ascend/models/kimi_k3/kimi_k3_mtp.py"
+        },
+        {
+          "line": 310,
+          "pattern": "/vllm_ascend/models/step5/mtp.py"
+        },
+        {
+          "line": 315,
+          "pattern": "/vllm_ascend/models/llama_eagle3.py"
+        },
+        {
+          "line": 316,
+          "pattern": "/vllm_ascend/models/llama_eagle3_vwn.py"
+        },
+        {
+          "line": 318,
+          "pattern": "/vllm_ascend/models/quarot_utils.py"
+        },
+        {
+          "line": 319,
+          "pattern": "/vllm_ascend/models/qwen3_dflash2.py"
+        },
+        {
+          "line": 320,
+          "pattern": "/vllm_ascend/models/qwen3_dspark.py"
+        },
+        {
+          "line": 329,
+          "pattern": "/release_notes/"
+        }
+      ],
+      "focus": "model boundaries, counterexamples and test economy",
+      "basis": "written reviews"
+    },
+    "zouyida2052": {
+      "skill": "zouyida2052-pr-review",
+      "role": "Path owner",
+      "paths": 1,
+      "entries": [
+        {
+          "line": 227,
+          "pattern": "/vllm_ascend/cpu_binding.py"
+        }
+      ],
+      "focus": "CPU affinity, NPU topology and NUMA page migration",
+      "basis": "code-derived"
+    },
+    "zouzy5137": {
+      "skill": "zouzy5137-pr-review",
+      "role": "Path owner",
+      "paths": 8,
+      "entries": [
+        {
+          "line": 203,
+          "pattern": "/vllm_ascend/worker/v2/sample"
+        }
+      ],
+      "focus": "Sampler migration and surviving graph coverage",
+      "basis": "written reviews"
+    },
+    "ZT-AIA": {
+      "skill": "zt-aia-pr-review",
+      "role": "Committer and path owner",
+      "paths": 1912,
+      "entries": [
+        {
+          "line": 38,
+          "pattern": "/vllm_ascend/ops/AGENTS.md"
+        },
+        {
+          "line": 85,
+          "pattern": "/cmake"
+        },
+        {
+          "line": 86,
+          "pattern": "/csrc"
+        },
+        {
+          "line": 87,
+          "pattern": "/CMakeLists.txt"
+        },
+        {
+          "line": 88,
+          "pattern": "/vllm_ascend/_cann_ops_custom"
+        },
+        {
+          "line": 176,
+          "pattern": "/vllm_ascend/ops/triton"
+        },
+        {
+          "line": 193,
+          "pattern": "/vllm_ascend/ops/fused_moe"
+        },
+        {
+          "line": 230,
+          "pattern": "/vllm_ascend/meta_registration.py"
+        }
+      ],
+      "focus": "operator generality, compatibility and dispatch",
+      "basis": "written reviews"
+    },
+    "zWaNg3": {
+      "skill": "zwang3-pr-review",
+      "role": "Path owner",
+      "paths": 7,
+      "entries": [
+        {
+          "line": 255,
+          "pattern": "/vllm_ascend/worker/sentinel/"
+        }
+      ],
+      "focus": "Fault-tolerant scale-down and reload ordering",
+      "basis": "limited"
+    },
+    "zzzzwwjj": {
+      "skill": "zzzzwwjj-pr-review",
+      "role": "Committer and path owner",
+      "paths": 47,
+      "entries": [
+        {
+          "line": 22,
+          "pattern": "/.gitmodules"
+        },
+        {
+          "line": 117,
+          "pattern": "/vllm_ascend/device"
+        },
+        {
+          "line": 123,
+          "pattern": "/vllm_ascend/distributed/device_communicators"
+        },
+        {
+          "line": 133,
+          "pattern": "/vllm_ascend/distributed/parallel_state.py"
+        },
+        {
+          "line": 134,
+          "pattern": "/vllm_ascend/distributed/utils.py"
+        },
+        {
+          "line": 143,
+          "pattern": "/vllm_ascend/ops/__init__.py"
+        },
+        {
+          "line": 144,
+          "pattern": "/vllm_ascend/ops/activation.py"
+        },
+        {
+          "line": 146,
+          "pattern": "/vllm_ascend/ops/bailing_moe_linear_attn.py"
+        },
+        {
+          "line": 151,
+          "pattern": "/vllm_ascend/ops/fused_rms_norm_gated.py"
+        },
+        {
+          "line": 158,
+          "pattern": "/vllm_ascend/ops/layernorm.py"
+        },
+        {
+          "line": 161,
+          "pattern": "/vllm_ascend/ops/mm_encoder_attention.py"
+        },
+        {
+          "line": 166,
+          "pattern": "/vllm_ascend/ops/register_custom_ops.py"
+        },
+        {
+          "line": 169,
+          "pattern": "/vllm_ascend/ops/rotary_embedding.py"
+        },
+        {
+          "line": 170,
+          "pattern": "/vllm_ascend/ops/transformers_rms_norm.py"
+        },
+        {
+          "line": 223,
+          "pattern": "/vllm_ascend/ascend_config.py"
+        },
+        {
+          "line": 224,
+          "pattern": "/vllm_ascend/ascend_forward_context.py"
+        },
+        {
+          "line": 226,
+          "pattern": "/vllm_ascend/config_utils.py"
+        },
+        {
+          "line": 228,
+          "pattern": "/vllm_ascend/envs.py"
+        },
+        {
+          "line": 231,
+          "pattern": "/vllm_ascend/platform.py"
+        },
+        {
+          "line": 233,
+          "pattern": "/vllm_ascend/utils.py"
+        },
+        {
+          "line": 246,
+          "pattern": "/vllm_ascend/worker/worker.py"
+        },
+        {
+          "line": 252,
+          "pattern": "/vllm_ascend/worker/utils.py"
+        },
+        {
+          "line": 258,
+          "pattern": "/vllm_ascend/worker/v2/model_states"
+        },
+        {
+          "line": 259,
+          "pattern": "/vllm_ascend/worker/v2/model_states/diffusion_gemma.py"
+        },
+        {
+          "line": 261,
+          "pattern": "/vllm_ascend/worker/v2/attn_utils.py"
+        },
+        {
+          "line": 262,
+          "pattern": "/vllm_ascend/worker/v2/block_table.py"
+        },
+        {
+          "line": 264,
+          "pattern": "/vllm_ascend/worker/v2/input_batch.py"
+        },
+        {
+          "line": 267,
+          "pattern": "/vllm_ascend/worker/v2/model_runner.py"
+        },
+        {
+          "line": 270,
+          "pattern": "/vllm_ascend/worker/v2/states.py"
+        },
+        {
+          "line": 271,
+          "pattern": "/vllm_ascend/worker/v2/utils.py"
+        },
+        {
+          "line": 278,
+          "pattern": "/vllm_ascend/models/common/ops/fused_norm_quant.py"
+        }
+      ],
+      "focus": "device APIs, fallback ownership and startup validation",
+      "basis": "written reviews"
+    }
+  }
+}

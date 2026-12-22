@@ -1,0 +1,4 @@
+interface:
+  display_name: "chenxi-hh PR Review"
+  short_description: "Review RecoverSSM row reconstruction, GDN state commitment and…"
+  default_prompt: "Use $chenxi-hh-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

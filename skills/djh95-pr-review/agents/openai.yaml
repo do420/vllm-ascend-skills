@@ -1,0 +1,4 @@
+interface:
+  display_name: "djh95 PR Review"
+  short_description: "Review Runtime configuration reload, diagnostic identity and…"
+  default_prompt: "Use $djh95-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

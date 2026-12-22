@@ -1,0 +1,4 @@
+interface:
+  display_name: "tgrhn PR Review"
+  short_description: "Review Mistral Large 4 shared indexers, pipeline partitions…"
+  default_prompt: "Use $tgrhn-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

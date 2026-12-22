@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ascend Model Adaptation"
+  short_description: "Port models using upstream hooks and scoped NPU evidence"
+  default_prompt: "Use $ascend-model-adapt to bring up this checkpoint on vLLM Ascend, identify the smallest compatible change and verify the supported configuration."

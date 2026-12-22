@@ -1,0 +1,4 @@
+interface:
+  display_name: "zzzzwwjj PR Review"
+  short_description: "Review device APIs, fallback ownership and startup validation"
+  default_prompt: "Use $zzzzwwjj-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

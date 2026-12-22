@@ -1,0 +1,4 @@
+interface:
+  display_name: "Foriv PR Review"
+  short_description: "Review Native operator regressions, nightly execution and…"
+  default_prompt: "Use $foriv-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

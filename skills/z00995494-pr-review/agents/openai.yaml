@@ -1,0 +1,4 @@
+interface:
+  display_name: "z00995494 PR Review"
+  short_description: "Review Sequence-parallel layouts and AGMM eligibility"
+  default_prompt: "Use $z00995494-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

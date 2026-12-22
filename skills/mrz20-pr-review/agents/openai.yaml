@@ -1,0 +1,4 @@
+interface:
+  display_name: "MrZ20 PR Review"
+  short_description: "Review AI review automation, CI state transitions and agent…"
+  default_prompt: "Use $mrz20-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

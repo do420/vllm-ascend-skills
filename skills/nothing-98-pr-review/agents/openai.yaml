@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nothing-98 PR Review"
+  short_description: "Review Qwen4 GBSA quantization, sparse page layout and query…"
+  default_prompt: "Use $nothing-98-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

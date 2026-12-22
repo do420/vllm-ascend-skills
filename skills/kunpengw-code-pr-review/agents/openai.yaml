@@ -1,0 +1,4 @@
+interface:
+  display_name: "kunpengW-code PR Review"
+  short_description: "Review checkpoint provenance, mixed TP sharding, quantization…"
+  default_prompt: "Use $kunpengw-code-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

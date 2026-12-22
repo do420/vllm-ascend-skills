@@ -1,0 +1,4 @@
+interface:
+  display_name: "weiguihua2 PR Review"
+  short_description: "Review HiSparse hot paths, rank agreement and CI execution"
+  default_prompt: "Use $weiguihua2-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

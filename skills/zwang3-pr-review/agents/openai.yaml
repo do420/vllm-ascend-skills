@@ -1,0 +1,4 @@
+interface:
+  display_name: "zWaNg3 PR Review"
+  short_description: "Review Fault-tolerant scale-down and reload ordering"
+  default_prompt: "Use $zwang3-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."

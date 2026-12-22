@@ -1,0 +1,65 @@
+# Scope of chenxi-hh
+
+**Path owner** · 29 tracked paths at `bfb72e00ac98fc665cffaf53376b9aca4f40d3c1`. [Current ownership rules](https://github.com/vllm-project/vllm-ascend/blob/bfb72e00ac98fc665cffaf53376b9aca4f40d3c1/.github/CODEOWNERS) · [Committer list](https://github.com/vllm-project/vllm-ascend/blob/bfb72e00ac98fc665cffaf53376b9aca4f40d3c1/docs/source/community/contributors.md)
+
+## Assigned paths
+
+The project combines matching assignments. Check its skip directives and branch-specific approval gate before routing a review. Lines below refer to `.github/CODEOWNERS` at the captured revision.
+
+- L93 · `/vllm_ascend/attention/gdn_recoverssm_metadata.py`
+- L94 · `/vllm_ascend/attention/recoverssm_gdn.py`
+- L95 · `/vllm_ascend/attention/recoverssm_metadata.py`
+- L182 · `/vllm_ascend/ops/triton/kda/recoverssm.py`
+- L183 · `/vllm_ascend/ops/kda_recoverssm_records.py`
+- L184 · `/vllm_ascend/ops/triton/docs/kda_recoverssm.md`
+- L185 · `/vllm_ascend/ops/triton/docs/compact_conv_state.md`
+- L186 · `/vllm_ascend/ops/triton/docs/gdn_recoverssm_commit.md`
+- L187 · `/vllm_ascend/ops/triton/docs/gdn_recoverssm_verify.md`
+- L188 · `/vllm_ascend/ops/triton/docs/prepare_commit_plan.md`
+- L189 · `/vllm_ascend/ops/triton/gdn/gdn_recoverssm_commit.py`
+- L190 · `/vllm_ascend/ops/triton/gdn/gdn_recoverssm_verify.py`
+- L191 · `/vllm_ascend/ops/triton/mamba/compact_conv_state.py`
+- L192 · `/vllm_ascend/ops/triton/mamba/prepare_commit_plan.py`
+- L196 · `/vllm_ascend/ops/kimi_kda.py`
+- L238 · `/vllm_ascend/patch/platform/patch_replayssm_config.py`
+- L297 · `/vllm_ascend/models/glm5next/kda.py`
+- L298 · `/vllm_ascend/models/glm5next/recoverssm_config.py`
+- L299 · `/vllm_ascend/models/glm5next/recoverssm_metadata.py`
+- L304 · `/vllm_ascend/models/kimi_k3/recoverssm_config.py`
+- L305 · `/vllm_ascend/models/kimi_k3/recoverssm_metadata.py`
+- L308 · `/vllm_ascend/models/qwen_gdn_recoverssm.py`
+- L342 · `/tests/e2e/nightly/single_node/ops/singlecard_ops/test_gdn_recoverssm_context_npu.py`
+- L343 · `/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/gdn_recoverssm_test_utils.py`
+- L344 · `/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_compact_conv_state_npu.py`
+- L345 · `/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_commit_npu.py`
+- L346 · `/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_gdn_recoverssm_verify_npu.py`
+- L347 · `/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_kda_recoverssm_npu.py`
+- L348 · `/tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_prepare_commit_plan_npu.py`
+- L349 · `/tests/e2e/pull_request/four_card/test_qwen_gdn_recoverssm.py`
+- L350 · `/tests/ut/models/test_glm5next_recoverssm_config.py`
+- L351 · `/tests/ut/models/test_glm5next_recoverssm_metadata.py`
+- L352 · `/tests/ut/models/test_kimi_recoverssm_config.py`
+- L353 · `/tests/ut/models/test_kimi_recoverssm_metadata.py`
+- L354 · `/tests/ut/models/test_qwen_gdn_recoverssm_config.py`
+- L355 · `/tests/ut/models/test_qwen_gdn_recoverssm_metadata.py`
+- L356 · `/tests/ut/ops/test_kimi_kda_recoverssm.py`
+
+## Evidence boundary
+
+3 distinct PRs with candidate written feedback in the review sample and supplementary search. Short acknowledgements, author responses, workflow commands and detected automation do not determine preferences. Treat the role as a technical exercise.
+
+The following locators identify review evidence on `vllm-project/vllm-ascend`. Each gives a PR number and a GitHub fragment. Keep these out of review comments. A later revision can invalidate the example.
+
+- Ascend PR 23070 · `discussion_r4689566593`
+- Ascend PR 23070 · `discussion_r4689566607`
+- Ascend PR 23070 · `discussion_r4689566617`
+- Ascend PR 22045 · `discussion_r4608787679`
+
+## Posting
+
+Use a source comment only when the user expressly authorizes publishing to the specific PR. Posting can notify participants. An offline review ends with drafts.
+
+1. Inspect the current head, base, full diff and open threads. Resolve renames and find the smallest changed line on the new side. Skip duplicates and stale findings. Keep the role, account names and prior PR references out of the message.
+2. Prepare a JSON file with `pr` as an upstream PR number, `head` as its full 40-character current SHA and `comments` as objects with `path`, `line` and `body`. A body should stand alone on its line. One short question often suffices. Give a concrete consequence before requesting a change. State uncertainty honestly.
+3. From the skills checkout run `python3 scripts/review.py FILE.json` to validate the draft against the live diff. The helper reports the authenticated sender. Recheck the wording and destination. If authorized, repeat with `--post`. This submits a single COMMENT review under that account. A profile installed by itself can use the GitHub review tool with these same constraints. Never submit an approval, a change-request state or a comment claiming to represent a maintainer.
+4. If the head changed, re-review the affected path. After an ambiguous response inspect the review list before any retry. Return the actual review URL or explain exactly why a draft remained local.
