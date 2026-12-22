@@ -95,8 +95,11 @@ def route(paths, policy, author, router, roster):
             jobs.setdefault(role["id"], []).append(index)
         if missing:
             fallback.append(index)
-    plan = dict(files=files, jobs=jobs, fallback=fallback, excluded=excluded, private=private)
+    # Preserve joint guidance even when the coordinator covers one side.
     hints = precedents(jobs, files)
+    for key in router["deferred"]():
+        fallback.extend(jobs.pop(key, []))
+    plan = dict(files=files, jobs=jobs, fallback=sorted(set(fallback)), excluded=excluded, private=private)
     if hints:
         if router["PRIVATE"]["contains_identity"](" ".join(hints), names):
             raise ValueError

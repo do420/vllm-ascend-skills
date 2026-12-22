@@ -20,13 +20,14 @@ ROSTER = "skills/ascend-model-adapt/references/reviewers.json"
 URL = "https://github.com/" + UPSTREAM + "/pull/"
 ISSUE = re.compile(r"(?:%s)?([1-9][0-9]*)/?" % re.escape(URL))
 PROFILE = re.compile(r"[a-z0-9][a-z0-9-]*-pr-review")
+DEFERRED = "skills/ascend-model-adapt/references/deferred.json"
+THRESHOLD = 10
 UPDATES = "skills/learn-lessons/references/updates"
 DECISIONS = "skills/ascend-pr-review/references/decisions.json"
 FIELDS = ("Trigger", "Inspect", "Failure", "Repair", "Probe", "Control", "Outcome", "Comment")
 TITLE = "Refine review checks and regression controls"
 BODY = (
-    "Apply the new checks only where their preconditions hold. "
-    "Each change includes a failure case and a control that should pass."
+    "Use verified evidence for scoped review checks and specialist routing."
 )
 IDENTITY = "Skills Automation"
 EMAIL = "automation" + chr(64) + "skills.invalid"
@@ -400,6 +401,36 @@ def pair_sources(owners, evidence):
     return {key: sorted(values & eligible) for key, values in owners.items() if values & eligible}
 
 
+def credits(text):
+    """One opaque PR token and one supporting record per line."""
+    result = {}
+    for line in text.splitlines(keepends=True):
+        require(re.fullmatch(r"[a-f0-9]{32} [a-f0-9]{32}\n", line), "Invalid review evidence")
+        pr, record = line.split()
+        require(pr not in result and record not in result.values(), "Duplicate review evidence")
+        result[pr] = record
+    require(len(result) <= THRESHOLD, "Review threshold already reached")
+    return result
+
+
+def credit_options(repo, ref, owners, evidence):
+    pending = set(json.loads(read_blob(repo, ref, DEFERRED) or "[]"))
+    eligible = {fingerprint(e["url"]) for e in evidence["records"]
+                if e.get("kind") in {"review", "inline"} and e.get("time")
+                and not e.get("after_merge") and not e.get("in_reply_to_id")
+                and not e.get("skip") and e.get("body", "").strip()}
+    result = {}
+    for key in sorted(pending.intersection(owners)):
+        records = sorted(owners[key] & eligible)
+        if not records:
+            continue
+        prior = credits(read_blob(repo, ref, f"{UPDATES}/{key}.reviews"))
+        token = fingerprint("routing:" + key + ":" + evidence["source"])
+        if token not in prior and len(prior) < THRESHOLD:
+            result[key] = dict(token=token, records=records, count=len(prior))
+    return result
+
+
 def prepare(repo, n):
     remote = latest(repo)
     evidence = collect(n)
@@ -424,10 +455,12 @@ def prepare(repo, n):
         count = sum(k[:32] in sources[left] and k[32:] in sources[right] for k in used)
         if count < len(sources[left]) * len(sources[right]):
             pairs[key] = old
-    if not candidates and not pairs:
+    options = credit_options(repo, remote, owners, evidence)
+    if not candidates and not pairs and not options:
         print("No new mapped evidence. No publication.")
         return
     review = packet(repo, remote, evidence, roster, owners)
+    review["credit_options"] = options
     if pairs:
         review["pair_sources"] = sources
         review["pair_updates"] = pairs
@@ -455,6 +488,8 @@ def check(work, owners, roster, evidence):
     by_path = {update(k): k for k in owners}
     sources = pair_sources(owners, evidence)
     by_path.update({update(a + "-" + b): (a, b) for a, b in combinations(sorted(sources), 2)})
+    options = credit_options(work, "HEAD", owners, evidence)
+    by_path.update({f"{UPDATES}/{key}.reviews": key for key in options})
     require(paths <= by_path.keys(), "Unexpected edit. Use only mapped update files")
     require(not git(work, "diff", "--cached", "--name-only"), "Leave the draft index empty")
     names = sensitive_names(roster, evidence) if paths else set()
@@ -467,6 +502,14 @@ def check(work, owners, roster, evidence):
         text = f.read_bytes().decode("ascii")
         old = read_blob(work, "HEAD", path)
         require(text.startswith(old), "Preserve previous checks verbatim")
+        if path.endswith(".reviews"):
+            option = options[key]
+            ledger = credits(text)
+            require(len(ledger) == option["count"] + 1 and
+                    ledger.get(option["token"]) in option["records"], "Unverified review evidence")
+            added.add(option["token"])
+            blobs[path] = text
+            continue
         pair = isinstance(key, tuple)
         privacy(text, names, pair)
         checks = entries(text, pair)
@@ -524,7 +567,7 @@ def submit(repo, session, remote, owners, roster, evidence, fork=False, audit=Fa
         print("No substantive updates. No publication.")
         return
     base = git(work, "rev-parse", "HEAD")
-    watched = [*blobs, ROSTER]
+    watched = [*blobs, ROSTER, DEFERRED]
     touched = {key for path in blobs for key in Path(path).stem.split("-")}
     if any("-" in Path(path).stem for path in blobs):
         watched.extend([DECISIONS, "skills/ascend-pr-review/scripts/plan.py"])
@@ -541,7 +584,7 @@ def submit(repo, session, remote, owners, roster, evidence, fork=False, audit=Fa
     stamp = session / "audit"
     if audit:
         stamp.write_text(seal)
-        print("Privacy checks passed for", len(blobs), "files and", len(keys), "new checks.")
+        print("Privacy checks passed for", len(blobs), "files and", len(keys), "new evidence entries.")
         return
     require(stamp.exists() and stamp.read_text() == seal, "Run the privacy audit on these exact edits first")
     key = hashlib.sha256("\n".join(keys).encode()).hexdigest()[:20]

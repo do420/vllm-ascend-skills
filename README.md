@@ -64,6 +64,8 @@ When `$ascend-model-adapt` opens a PR, it starts `$ascend-pr-review` once in the
 
 The coordinator groups code and regression tests by owner, runs one private review per matching specialist in batches of up to three, and verifies the findings. It skips CI, docs and release notes. Reply **Yes** for all verified fixes, select finding numbers or give custom instructions. Changes stay local. The workflow never posts a review or pushes fixes.
 
+Twelve roles start with coordinator coverage. Their skills remain available for manual use. The coordinator reviews their files even when another specialist shares ownership. Each role automatically joins future reviews after ten distinct merged PRs with substantive independent reviews have been recorded by `$learn-lessons`. Each PR counts once per role, including repeated technical concerns. Empty approvals, implementation replies and administrative requests do not count. The count starts at zero and advances as learning proposals merge and installations refresh.
+
 When advice conflicts, the coordinator checks [relevant past decisions](skills/ascend-pr-review/references/decisions.json) against the current diff. It recommends one fix and explains which input decides the issue. Unresolved alternatives require an explicit choice, even if you answer **Yes** to all verified fixes.
 
 Use the [directory](reviewers.md) to select a kernel, cache, quantization or documentation specialist. Invocation IDs preserve the full login in lowercase. These identifiers are for discovery only. Keep them out of generated reviews, proposals and reports.

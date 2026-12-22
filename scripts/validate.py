@@ -22,10 +22,16 @@ def check(repo=None):
         ids.add(role["id"])
     private = runpy.run_path(str(MODEL / "scripts/privacy.py"))
     learning = runpy.run_path(str(SKILLS / "learn-lessons/scripts/lessons.py"))
+    pending = json.loads((MODEL / "references/deferred.json").read_text())
+    assert pending == sorted(set(pending)) and set(pending) <= ids
     for item in (SKILLS / "learn-lessons/references/updates").glob("*"):
         keys = item.stem.split("-")
         assert len(keys) in (1, 2) and keys == sorted(set(keys)) and set(keys) <= ids
-        assert item.suffix == ".md" and not item.is_symlink()
+        assert not item.is_symlink()
+        if item.suffix == ".reviews":
+            assert item.stem in pending and learning["credits"](item.read_text(encoding="ascii"))
+            continue
+        assert item.suffix == ".md"
         learning["privacy"](item.read_text(), set(roster), pair=len(keys) == 2)
     probes = 0
     expanded = 0

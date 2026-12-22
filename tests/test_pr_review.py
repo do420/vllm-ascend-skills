@@ -7,6 +7,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -35,6 +36,37 @@ class ReviewPlan(unittest.TestCase):
         self.assertEqual((result["excluded"], result["private"]), (4, 1))
         self.assertNotIn("precedents", result)
         self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(result), ROSTER))
+
+    def test_deferred_coverage_and_promotion(self):
+        keys = json.loads((SKILLS / "ascend-model-adapt/references/deferred.json").read_text())
+        self.assertEqual(len(set(keys)), 12)
+        logins = {role["id"]: login for login, role in ROSTER.items()}
+        active = next(key for key in logins if key not in keys)
+        tag = chr(64)
+        policy = list(ROUTE["rules"](
+            "/src " + " ".join(tag + logins[k] for k in keys) + f"\n/src/sub {tag}{logins[active]}"))
+        paths = ["src/a.py", "src/sub/b.py"]
+        with tempfile.TemporaryDirectory() as tmp:
+            skills = Path(tmp)
+            (skills / "ascend-model-adapt").symlink_to(SKILLS / "ascend-model-adapt")
+            folder = skills / "learn-lessons"
+            updates = folder / "references/updates"
+            updates.mkdir(parents=True)
+            (folder / "scripts").symlink_to(SKILLS / "learn-lessons/scripts")
+            ledger = updates / (keys[0] + ".reviews")
+            router = dict(ROUTE, deferred=lambda: ROUTE["deferred"](skills))
+            lines = [f"{i:032x} {i+50:032x}\n" for i in range(10)]
+            for content in ["", "".join(lines[:9]), "".join(lines[:9] + [lines[0]])]:
+                ledger.write_text(content)
+                result = PLAN["route"](paths, policy, "example", router, ROSTER)
+                self.assertEqual(result["jobs"], {active: [1]})
+                self.assertEqual(result["fallback"], [0, 1])
+            ledger.write_text("".join(lines))
+            result = PLAN["route"](paths, policy, "example", router, ROSTER)
+            self.assertEqual(result["jobs"], {active: [1], keys[0]: [0, 1]})
+            self.assertEqual(result["fallback"], [0, 1])
+            single = list(ROUTE["rules"](f"/src {tag}{logins[keys[0]]}"))
+            self.assertEqual(PLAN["route"](paths, single, "example", router, ROSTER)["fallback"], [])
 
     def test_decisions_are_scoped_and_private(self):
         ids = {role["id"] for role in ROSTER.values()}

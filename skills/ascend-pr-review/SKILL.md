@@ -15,7 +15,7 @@ From the Ascend checkout root set `PLAN` to this skill’s `scripts/plan.py` and
 python3 "$PLAN" "$PR"
 ```
 
-The plan pins the target `base`, merge base `fork` and PR `head`. File indices are zero-based. Each `jobs` entry maps one private role to all its files. Review `fallback` files yourself, including unowned tests. Note any `private` paths withheld from the plan as a coverage gap. If only excluded files changed, stop. Reuse a completed review of the same base and head in this conversation unless asked to repeat it.
+The plan pins the target `base`, merge base `fork` and PR `head`. File indices are zero-based. Each `jobs` entry maps one private role to all its files. Review every `fallback` file yourself, including unowned tests and files shared with active jobs. Trace the changed behavior and a nearby control once per file. The planner withholds roles awaiting evidence. Never add jobs from raw ownership or load extra profiles to replace them. Note any `private` paths withheld from the plan as a coverage gap. If only excluded files changed, stop. Reuse a completed review of the same base and head in this conversation unless asked to repeat it.
 
 ## Delegate in parallel
 

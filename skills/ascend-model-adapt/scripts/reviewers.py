@@ -14,6 +14,25 @@ PRIVATE = runpy.run_path(str(Path(__file__).with_name("privacy.py")))
 ROSTER = Path(__file__).resolve().parent.parent / "references" / "reviewers.json"
 
 
+def deferred(directory=ROSTER.parents[2]):
+    pending = set(json.loads((directory / "ascend-model-adapt/references/deferred.json").read_text()))
+    folder = directory / "learn-lessons"
+    if not (folder / "scripts/lessons.py").is_file():
+        return pending
+    learner = None
+    for key in sorted(pending):
+        path = folder / "references/updates" / (key + ".reviews")
+        if path.is_file() and not path.is_symlink():
+            if learner is None:
+                learner = runpy.run_path(str(folder / "scripts/lessons.py"))
+            try:
+                if len(learner["credits"](path.read_text(encoding="ascii"))) >= learner["THRESHOLD"]:
+                    pending.remove(key)
+            except (ValueError, OSError):
+                continue  # An invalid ledger must never enable a job.
+    return pending
+
+
 def git(root, *args):
     return subprocess.run(
         ["git", "-C", str(root), *args],
@@ -136,6 +155,7 @@ def main():
     if not names:
         print("No changed paths found.")
     protected = set(roster) | {x.lstrip("@").lower() for _, _, owners in policy for x in owners}
+    pending = deferred()
     descriptions = {}
     for index, value in enumerate(names, start=1):
         path = Path(value)
@@ -153,6 +173,9 @@ def main():
                 print("  No local profile")
                 continue
             key = info["id"]
+            if key in pending:
+                print("  Coordinator coverage")
+                continue
             if key not in descriptions:
                 try:
                     descriptions[key] = brief(key, roster).splitlines()[0].removeprefix("# Review ")

@@ -257,6 +257,48 @@ class GitWorkflow(unittest.TestCase):
         ll.git(self.peer, "commit", "-qm", "other")
         ll.git(self.peer, "push", "-q", "origin", "main")
 
+    def test_credit_only_proposal_counts_one_pr_and_stops_at_ten(self):
+        (self.peer / ll.DEFERRED).write_text(json.dumps([KEY]))
+        ledger = Path(ll.UPDATES) / (KEY + ".reviews")
+        (self.peer / ledger).parent.mkdir(parents=True)
+        previous = "".join(f"{i:032x} {100 + i:032x}\n" for i in range(9))
+        (self.peer / ledger).write_text(previous)
+        ll.git(self.peer, "add", "skills")
+        self.advance("routing")
+        rows = [dict(id=i, state=None, url=self.source + str(i), time="2026-01-01", kind="inline",
+                     login="r", body="Index the active rows before dispatch", skip=None) for i in range(7)]
+        rows[1]["kind"] = "review"
+        rows[2]["in_reply_to_id"] = 45
+        rows[3]["after_merge"] = True
+        rows[4]["skip"] = "no technical text"
+        rows[5]["kind"] = "discussion"
+        rows[6]["skip"] = "dismissed"
+        evidence = dict(source=ll.URL + "12", excluded={}, participants=[], records=rows)
+        with patch.object(ll, "collect", return_value=evidence):
+            session = ll.prepare(self.repo, "12")
+            option = json.loads((session / "review.json").read_text())["credit_options"][KEY]
+            self.assertEqual(option["count"], 9)
+            self.assertEqual(set(option["records"]), {ll.fingerprint(row["url"]) for row in rows[:2]})
+            token = option["token"]
+            entry = token + " " + option["records"][0] + "\n"
+            path = session / "draft" / ledger
+            for bad in [entry + entry, entry.replace(token, "b" * 32),
+                        token + " " + ll.fingerprint(rows[2]["url"]) + "\n", entry + "extra\n"]:
+                path.write_text(previous + bad)
+                with self.assertRaises(ValueError):
+                    ll.publish(session, audit=True)
+            path.write_text(previous + entry)
+            ll.publish(session, audit=True)
+            ll.publish(session)
+            self.assertTrue(self.prs[0]["draft"])
+            ll.git(self.peer, "fetch", "origin", self.prs[0]["head"])
+            ll.git(self.peer, "merge", "--no-edit", "FETCH_HEAD")
+            self.assertEqual(len(ll.credits((self.peer / ledger).read_text())), 10)
+            owners = ll.targets(evidence, ROSTER)
+            self.assertFalse(ll.credit_options(self.peer, "HEAD", owners, evidence))
+            evidence["source"] += "3"
+            self.assertFalse(ll.credit_options(self.peer, "HEAD", owners, evidence))
+
     def test_pair_lesson_after_individual_checks(self):
         other = "d234567890abcdef"
         pair = KEY + "-" + other
