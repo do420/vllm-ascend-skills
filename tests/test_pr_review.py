@@ -33,7 +33,44 @@ class ReviewPlan(unittest.TestCase):
         self.assertEqual(result["jobs"], {ROSTER[first]["id"]: [0, 1], ROSTER[second]["id"]: [1]})
         self.assertEqual(result["fallback"], [2, 3, 4])
         self.assertEqual((result["excluded"], result["private"]), (4, 1))
+        self.assertNotIn("precedents", result)
         self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(result), ROSTER))
+
+    def test_decisions_are_scoped_and_private(self):
+        ids = {role["id"] for role in ROSTER.values()}
+        for case in json.loads(PLAN["DECISIONS"].read_text()):
+            first, second = case["pair"]
+            self.assertNotEqual(first, second)
+            self.assertTrue({first, second} <= ids)
+            files = [case["paths"][0].replace("*", "example")]
+            jobs = {second: [0], first: [1]}
+            tips = PLAN["precedents"](jobs, files + ["other.py"])
+            self.assertIn(case["advice"], tips)
+            self.assertEqual(PLAN["precedents"](jobs, ["other.py"]), [])
+            self.assertEqual(PLAN["precedents"]({second: [0]}, files), [])
+            self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(tips), ROSTER))
+            self.assertFalse(any(role in json.dumps(tips) for role in ids))
+
+    def test_cache_boundary_needs_both_jobs_and_ignores_author(self):
+        case = next(c for c in json.loads(PLAN["DECISIONS"].read_text())
+                    if "vllm_ascend/worker/*attn_utils.py" in c["paths"])
+        logins = {role["id"]: login for login, role in ROSTER.items()}
+        model, worker = (logins[key] for key in case["pair"])
+        tag = chr(64)
+        policy = list(ROUTE["rules"](f"/adapter {tag}{model}\n/vllm_ascend/worker {tag}{worker}"))
+        paths = ["vllm_ascend/worker/v2/attn_utils.py", "adapter/model.py"]
+        plan = PLAN["route"](paths, policy, "example", ROUTE, ROSTER)
+        self.assertEqual(plan["precedents"], [case["advice"]])
+        self.assertNotIn("precedents", PLAN["route"](paths, policy, model, ROUTE, ROSTER))
+
+    def test_group_contract_survives_ownership_change(self):
+        path = "vllm_ascend/ops/vocab_parallel_embedding.py"
+        plan = PLAN["route"]([path], [], "example", ROUTE, ROSTER)
+        self.assertEqual(plan["jobs"], {})
+        self.assertEqual(plan["fallback"], [0])
+        self.assertEqual(len(plan["precedents"]), 1)
+        self.assertIn("rank 1 of 2", plan["precedents"][0])
+        self.assertEqual(PLAN["precedents"]({}, ["tests/ut/ops/test_vocab_parallel_embedding.py"]), [])
 
     def test_keep_specialist_rules_and_lessons(self):
         for role in ROSTER.values():

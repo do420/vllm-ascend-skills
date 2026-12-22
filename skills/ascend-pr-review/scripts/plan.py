@@ -1,6 +1,7 @@
 """Plan one private code review from an Ascend checkout. No GitHub writes."""
 
 import argparse
+from fnmatch import fnmatchcase
 import json
 from pathlib import Path
 import re
@@ -11,6 +12,7 @@ import sys
 PROJECT = "vllm-project/vllm-ascend"
 SKILLS = Path(__file__).resolve().parents[2]
 ROUTER = SKILLS / "ascend-model-adapt/scripts/reviewers.py"
+DECISIONS = Path(__file__).resolve().parents[1] / "references/decisions.json"
 EXCLUDED = (".github/", "docs/", "release_notes/", ".buildkite/", ".gitlab/")
 CONFIG = {"mkdocs.yml", "codecov.yml", ".pre-commit-config.yaml"}
 
@@ -35,6 +37,17 @@ def snapshot(pr):
     if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (base, head)):
         raise ValueError
     return number, base, head, data["user"]["login"].lower()
+
+
+def precedents(jobs, files):
+    # Ownership can span two sides of a boundary or change between revisions.
+    return [
+        case["advice"] for case in json.loads(DECISIONS.read_text())
+        if case.get("exact") in files or (
+            set(case["pair"]).issubset(jobs)
+            and any(fnmatchcase(path, pattern) for path in files for pattern in case["paths"])
+        )
+    ]
 
 
 def route(paths, policy, author, router, roster):
@@ -62,7 +75,11 @@ def route(paths, policy, author, router, roster):
             jobs.setdefault(role["id"], []).append(index)
         if missing:
             fallback.append(index)
-    return dict(files=files, jobs=jobs, fallback=fallback, excluded=excluded, private=private)
+    plan = dict(files=files, jobs=jobs, fallback=fallback, excluded=excluded, private=private)
+    hints = precedents(jobs, files)
+    if hints:
+        plan["precedents"] = hints
+    return plan
 
 
 def compact(brief):

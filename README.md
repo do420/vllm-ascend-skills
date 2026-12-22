@@ -64,6 +64,8 @@ When `$ascend-model-adapt` opens a PR, it starts `$ascend-pr-review` once in the
 
 The coordinator groups code and regression tests by owner, runs one private review per matching specialist in batches of up to three, and verifies the findings. It skips CI, docs and release notes. Reply **Yes** for all verified fixes, select finding numbers or give custom instructions. Changes stay local. The workflow never posts a review or pushes fixes.
 
+When advice conflicts, the coordinator checks [relevant past decisions](skills/ascend-pr-review/references/decisions.json) against the current diff. It recommends one fix and explains which input decides the issue. Unresolved alternatives require an explicit choice, even if you answer **Yes** to all verified fixes.
+
 Use the [directory](reviewers.md) to select a kernel, cache, quantization or documentation specialist. Invocation IDs preserve the full login in lowercase. These identifiers are for discovery only. Keep them out of generated reviews, proposals and reports.
 
 The optional [inline review helper](scripts/review.py) accepts a JSON file containing `pr`, full `head` SHA and `comments` with `path`, new-side `line` and `body`. Run `python3 scripts/review.py draft.json` for a read-only preview. It checks the head, changed lines, duplicates, personal references, links and account tags. Review wording for indirect references before submission. Posting requires explicit authorization for that source PR and the separate `--post` switch. The only supported event is COMMENT under the authenticated account. Normal GitHub notifications can follow any actual posting. Never sign as a simulated reviewer.

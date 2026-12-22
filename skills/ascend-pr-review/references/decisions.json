@@ -1,0 +1,33 @@
+[
+  {
+    "pair": ["7d240e8442e9e8a3", "a2923ca06272a856"],
+    "paths": ["vllm_ascend/worker/*attn_utils.py", "vllm_ascend/models/*/cache_config.py", "vllm_ascend/core/*kv_cache*.py"],
+    "advice": "For cache layout guards, filter shared layers consistently in allocation and reshape. Keep architecture-specific detection in the model planner. An unrelated layout can decline planning, but a recognized layout with missing required specs must still fail. Move a check into the worker only if it holds across models."
+  },
+  {
+    "pair": ["a2923ca06272a856", "832a4b9fe9d3c417"],
+    "paths": ["vllm_ascend/worker/*model_runner*.py", "vllm_ascend/*speculator*.py"],
+    "advice": "Before skipping host length sync, trace a device-capable target with a host-dependent draft. Keep the copy unless every active consumer supports device lengths and runtime guards pass. Drop an optional shortcut if it needs model names in the shared runner."
+  },
+  {
+    "pair": ["a2923ca06272a856", "2e73792219342251"],
+    "paths": ["tests/*indexer*.py", "tests/*mla*.py", "tests/*fusion*.py", "tests/*mistral*.py"],
+    "advice": "Simplify fusion tests by dispatch branch. Eight heads cover fallback for a 32-head FP8 kernel. Keep an eligible case with score weights and verify the fused result is consumed. If dispatch changes at 17 tokens, replay there. Remove duplicates while retaining a test that fails with fusion disabled."
+  },
+  {
+    "pair": ["58adb5d5fa3a1737", "40426db13cd7cce5"],
+    "paths": ["vllm_ascend/device/device_op.py"],
+    "advice": "Separate a device with no implementation from a supported device missing a fusion precondition. Fail explicitly for the former. Return the native result from the adapter for the latter. Do not propagate ambiguous None to callers or hide a kernel failure."
+  },
+  {
+    "pair": ["2da1ed35a8552a7d", "e0b1b79eebf0811a"],
+    "paths": ["vllm_ascend/*embedding*.py", "vllm_ascend/*lm_head*.py"],
+    "exact": "vllm_ascend/ops/vocab_parallel_embedding.py",
+    "advice": "For embedding or output sharding, derive rank and size from the group performing communication. Default rank 3 of 4 may be local rank 1 of 2. Default helpers are safe only for equivalent groups. With TP disabled use rank 0 and size 1."
+  },
+  {
+    "pair": ["2e73792219342251", "64e15d770e0322e1"],
+    "paths": ["*kpool*.py", "*keypool*.py", "benchmarks/*dcp*.py"],
+    "advice": "Separate measuring block-table expansion from shipping a benchmark. Time the exact revision and workload externally unless the harness has a recurring use. If metadata is reused across layers, check stale padding on shorter replay. Earlier timings cannot establish the new speedup."
+  }
+]
