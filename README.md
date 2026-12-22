@@ -76,6 +76,8 @@ The optional [inline review helper](scripts/review.py) accepts a JSON file conta
 
 This is an **invoked workflow**. It does not monitor merges in the background. Give a merged upstream PR number or URL. For exploration say “dry run only.” The skill uses a fresh worktree, leaves unrelated local changes alone, rechecks main, then audits only the technical additions and their evidence fingerprints. A changed file, stale source or failed privacy check stops submission. No actionable lesson means no PR. Publishing requires write access here or an existing writable fork. Nothing in this workflow posts to the source PR.
 
+Each run checks for competing requests across threads and follows the revisions to the merged behavior. A verified decision can be proposed on its own or alongside individual lessons. After merge and refresh, the coordinator loads the learned guidance only when both roles and a matching filename stem recur. Unresolved disagreements stay out of the rules.
+
 The proposal uses a neutral commit identity, fixed title and body, a generated branch and only opaque filenames under `skills/learn-lessons/references/updates/`. The review instructions load those checks after merge and refresh. Never manually submit a lesson or request reviewers. Keep the proposal in draft. No personal references, names, quotations, profile links or tags belong in the content.
 
 These safeguards prevent deliberate mentions. The mapping is public, so opaque IDs are pseudonyms. GitHub still displays the authenticated actor and can notify subscribers. Automated filters cannot recognize every indirect reference. The learning workflow also requires a prose review before submission.

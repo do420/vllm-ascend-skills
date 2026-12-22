@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -255,6 +256,70 @@ class GitWorkflow(unittest.TestCase):
         ll.git(self.peer, "add", path)
         ll.git(self.peer, "commit", "-qm", "other")
         ll.git(self.peer, "push", "-q", "origin", "main")
+
+    def test_pair_lesson_after_individual_checks(self):
+        other = "d234567890abcdef"
+        pair = KEY + "-" + other
+        src = self.source + "2"
+        one, two = ll.fingerprint(self.source), ll.fingerprint(src)
+        roster = dict(ROSTER, secondary=dict(name="secondary-pr-review", id=other))
+        (self.peer / ll.ROSTER).write_text(json.dumps(roster))
+        profile = self.peer / "skills/secondary-pr-review/SKILL.md"
+        profile.parent.mkdir()
+        profile.write_text("Technical checks.")
+        for key, url in [(KEY, self.source), (other, src)]:
+            target = self.peer / ll.update(key)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(example(url))
+        ll.git(self.peer, "add", "skills")
+        self.advance("both")
+        evidence = dict(source=ll.URL + "12", excluded={}, participants=[],
+                        files=[dict(filename="model/position_ids.py")],
+                        records=[dict(id=7, state=None, login="r", skip=None, url=self.source),
+                                 dict(id=8, state=None, login="secondary", skip=None, url=src)])
+        for row in evidence["records"]:
+            row["time"] = "2026-01-01T00:00:00Z"
+        with patch.object(ll, "collect", return_value=evidence):
+            evidence["records"][1]["after_merge"] = True
+            self.assertIsNone(ll.prepare(self.repo, "12"))
+            evidence["records"][1]["after_merge"] = False
+            session = ll.prepare(self.repo, "12")
+            self.assertEqual(json.loads((session / "candidates.json").read_text()), {})
+            packet = json.loads((session / "review.json").read_text())
+            self.assertEqual(packet["pair_sources"], {KEY: [one], other: [two]})
+            self.assertEqual(packet["pair_updates"], {pair: ""})
+            path = session / "draft" / ll.update(pair)
+            valid = example(self.source).replace(one, one + two)
+            for bad in [valid.replace(one + two, two + one), valid.replace(two, one),
+                        valid.replace("position_ids", "unrelated"), valid.replace("rotary", "surname")]:
+                path.write_text(bad)
+                with self.assertRaises(ValueError):
+                    ll.publish(session, audit=True)
+            path.write_text(valid)
+            scripts = Path(__file__).resolve().parent
+            plan = runpy.run_path(str(scripts.parents[1] / "ascend-pr-review/scripts/plan.py"))
+            skills = self.peer / "skills"
+            (skills / "learn-lessons/scripts").symlink_to(scripts)
+            ll.publish(session, audit=True)
+            ll.publish(session)
+            self.assertTrue(self.prs[0]["draft"])
+            head = self.prs[0]["head"]
+            ll.git(self.peer, "fetch", "origin", head)
+            ll.git(self.peer, "merge", "--no-edit", "FETCH_HEAD")
+            ll.git(self.peer, "push", "origin", "main")
+            self.assertIsNone(ll.prepare(self.repo, "12"))
+            load = plan["learned_decisions"]
+            jobs = {other: [1], KEY: [0]}
+            files = ["model/position_ids.py"]
+            self.assertEqual(load({KEY: [0]}, files, skills), [])
+            self.assertEqual(load(jobs, ["model/else.py"], skills), [])
+            hints = load(jobs, files, skills)
+            self.assertEqual(len(hints), 1)
+            self.assertIn("rewind the cursor", hints[0])
+            self.assertNotIn(one, hints[0])
+            newer = valid.replace(one + two, "a" * 64).replace("rewind the cursor", "restore the cursor")
+            (self.peer / ll.update(pair)).write_text(valid + "\n" + newer)
+            self.assertEqual(load(jobs, files, skills), [hints[0].replace("rewind", "restore")])
 
     def test_dirty_divergent_and_moving_base_with_post_retry(self):
         git = ll.git

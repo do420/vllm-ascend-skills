@@ -1,6 +1,6 @@
 ---
 name: learn-lessons
-description: Learn from a merged vLLM Ascend PR, compare local and shared skills, and propose verified review checks without identifying participants. Use only for explicit post-merge learning or its dry run.
+description: Learn from a merged vLLM Ascend PR, compare local and shared skills, and propose verified review and conflict resolution checks without identifying participants. Use only for explicit post-merge learning or its dry run.
 ---
 
 # Learn from a merged Ascend PR
@@ -36,11 +36,21 @@ Read `$WORK/review.json` selectively. It contains filtered records, profile inst
 3. Read the target branch's applicable instructions and design guidance. Compare the current profile in the packet with its existing updates. Skip duplicates. One preference merits a scoped suggestion. A blocking check requires a reachable failure or current policy. If a later decision narrows a rule, identify the precise condition under which the new check supersedes it.
 4. Try the proposed instruction on the failing revision and a valid neighboring input. Record the observable difference and label static traces accurately. For example, removing a test dimension is reasonable when every row reaches the same mocked branch. Keep rows that exercise distinct numerical masks. If either probe is inconclusive, keep the lesson private.
 
+## Check every merge for competing requests
+
+Group the timeline by the decision being changed, including separate threads on different files. Compare the actual caller and configuration. Distinguish an independent request from an implementation reply, a clarification or a report of work done. Follow each proposed fix through intermediate revisions, later objections and the merged code. Distinguish an explicit reversal from two compatible constraints or an unresolved choice. Silence, resolution flags and approval on an earlier revision cannot establish agreement.
+
+When `pair_updates` exists in the packet, compare the relevant pairs against those prior checks and `decisions`. Teach a new rule only when two distinct eligible pre-merge requests support it. Verify a case where one approach breaks and a neighboring case where it works, or show how one change satisfies both constraints. Example: a timing request can coexist with removing a one-off benchmark. Keep the measurement and identify when a permanent harness would be justified. Skip unrelated requests, uncertain outcomes and duplicate lessons. Never assign personal weights.
+
 ## Write only the technical addition
 
-For each affected ID append to `$WORK/draft/skills/learn-lessons/references/updates/<id>.md`. Create that directory and file when absent. The corresponding reviewer reads this file automatically after merge and refresh. Leave all existing bytes intact and the index empty. Do not edit a named profile, mapping or any other file.
+For individual lessons only, for each affected ID append to `$WORK/draft/skills/learn-lessons/references/updates/<id>.md`. Create that directory and file when absent. The corresponding reviewer reads this file automatically after merge and refresh. Leave all existing bytes intact and the index empty. Do not edit a named profile, mapping or any other file.
 
-Use one candidate fingerprint from that ID per distinct lesson. Replace the example heading with the actual 32 lowercase hexadecimal characters. Preserve the field order, blank line after the heading, one blank line between checks and a single final newline.
+For a verified conflict, append the same eight fields to `$WORK/draft/skills/learn-lessons/references/updates/<pair>.md` using the exact sorted key from `pair_updates`. This works even when individual checks already exist. For the heading concatenate one eligible fingerprint from each side of `pair_sources` in key order, with no separator (64 hex characters). Never combine different PRs. Skip a heading already present.
+
+Make Trigger a precise condition. Begin Inspect with the lowercased filename stem of a surviving changed file, then describe the two competing approaches. For example, `- Inspect model_runner for host copies versus device lengths.` State the deciding failure, smallest joint repair, discriminating probe, passing control and actual merged outcome. The coordinator sees Trigger, Failure, Repair and Control. Make them self-contained. For a verified correction to the same scope reuse the exact stem and Trigger so the last entry replaces the earlier guidance. Check chronology before replacing a rule. A narrower exception needs its own trigger. Never edit the built-in decisions directly.
+
+For an individual check use one candidate fingerprint from that ID per distinct lesson. Replace the example heading with the actual 32 lowercase hexadecimal characters. Preserve the field order, blank line after the heading, one blank line between checks and a single final newline.
 
 ```text
 ### Check 0123456789abcdef0123456789abcdef
@@ -73,4 +83,4 @@ python3 "$SKILL_DIR/scripts/lessons.py" publish "$SESSION"
 
 The helper rechecks the source and shared main, accepts only audited update files, verifies the commit before pushing and opens one proposal with fixed text. It carries unrelated remote changes forward. It always opens a draft to avoid [automatic review requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners). Keep that proposal in draft. If source evidence, a relevant profile or the mapping changes, preserve the draft, prepare again and reconcile the specific rule. Repeat both probes and the audit after edits. For an interrupted submission, retry the same session to check for an existing proposal. Stop on repeated failure and give a neutral reason. Never force-push.
 
-Report the final sync state, technical improvements, skipped cases, probe outcomes and proposal number or no-op reason. Keep evidence, profile IDs and the session token out of reports. Opaque IDs can be correlated with the public directory. Never describe them as anonymous. Teammates receive merged changes after refreshing the linked checkout or copied installation.
+Report the final sync state, technical improvements, conflict decisions or reasons for skipping them, other skipped cases, probe outcomes and proposal number or no-op reason. Keep evidence, profile IDs and the session token out of reports. Opaque IDs can be correlated with the public directory. Never describe them as anonymous. Teammates receive merged changes after refreshing the linked checkout or copied installation.

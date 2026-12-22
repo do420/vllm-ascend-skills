@@ -27,7 +27,7 @@ Wait for every job. Cover failed or unavailable jobs yourself with the same brie
 
 ## Reconcile competing fixes
 
-Keep any plan `precedents` private to the coordinator. Consult them only when the actual issue matches. Apply the following to any disagreement, including new pairings.
+Keep any plan `precedents` private to the coordinator. Consult them only when the actual issue matches. Learned checks appear first. A verified narrower exception takes priority over a general rule within its scope. Recheck both against the current contract. Apply the following to any disagreement, including new pairings.
 
 1. Compare the requests on the same head, caller and configuration. Recover the constraint behind each. A fallback and a hard failure can both be right on different devices. Prefer one minimal change that satisfies both.
 2. For incompatible fixes, trace the smallest input that distinguishes them. Give priority to the current contract and demonstrated behavior. Between safe alternatives prefer the convention of the component that owns the decision, then the smaller change. Never rank people or count votes.

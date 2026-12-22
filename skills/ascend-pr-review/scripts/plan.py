@@ -39,9 +39,29 @@ def snapshot(pr):
     return number, base, head, data["user"]["login"].lower()
 
 
+def learned_decisions(jobs, files, skills=SKILLS):
+    updates = skills / "learn-lessons/references/updates"
+    stems = {Path(path).stem.lower() for path in files}
+    hints = {}
+    learner = None
+    for path in sorted(updates.glob("*-*.md")):
+        pair = path.stem.split("-")
+        if len(pair) != 2 or not set(pair) <= jobs.keys():
+            continue
+        if learner is None:
+            learner = runpy.run_path(str(skills / "learn-lessons/scripts/lessons.py"))
+        text = path.read_text(encoding="ascii")
+        for fields in learner["entries"](text, pair=True).values():
+            trigger, inspect, failure, repair, _, control, _, _ = fields
+            stem = inspect.split()[0]
+            if stem in stems:
+                hints[path.stem, stem, trigger] = f"{trigger} {failure} {repair} {control}"
+    return list(hints.values())
+
+
 def precedents(jobs, files):
     # Ownership can span two sides of a boundary or change between revisions.
-    return [
+    return learned_decisions(jobs, files) + [
         case["advice"] for case in json.loads(DECISIONS.read_text())
         if case.get("exact") in files or (
             set(case["pair"]).issubset(jobs)
@@ -78,6 +98,8 @@ def route(paths, policy, author, router, roster):
     plan = dict(files=files, jobs=jobs, fallback=fallback, excluded=excluded, private=private)
     hints = precedents(jobs, files)
     if hints:
+        if router["PRIVATE"]["contains_identity"](" ".join(hints), names):
+            raise ValueError
         plan["precedents"] = hints
     return plan
 

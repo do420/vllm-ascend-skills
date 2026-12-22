@@ -5,6 +5,7 @@ import base64
 from collections import Counter
 import hashlib
 import json
+from itertools import combinations
 import os
 from pathlib import Path
 import re
@@ -20,6 +21,7 @@ URL = "https://github.com/" + UPSTREAM + "/pull/"
 ISSUE = re.compile(r"(?:%s)?([1-9][0-9]*)/?" % re.escape(URL))
 PROFILE = re.compile(r"[a-z0-9][a-z0-9-]*-pr-review")
 UPDATES = "skills/learn-lessons/references/updates"
+DECISIONS = "skills/ascend-pr-review/references/decisions.json"
 FIELDS = ("Trigger", "Inspect", "Failure", "Repair", "Probe", "Control", "Outcome", "Comment")
 TITLE = "Refine review checks and regression controls"
 BODY = (
@@ -260,7 +262,7 @@ def update(key):
     return f"{UPDATES}/{key}.md"
 
 
-def entries(text):
+def entries(text, pair=False):
     """Parse a complete lesson file. Restrict punctuation, never the technical vocabulary."""
     if not text:
         return {}
@@ -272,7 +274,8 @@ def entries(text):
             block = block[len("### Check "):]
         lines = block.split("\n")
         key = lines[0]
-        require(re.fullmatch("[0-9a-f]{32}", key) and key not in result, "Invalid or repeated fingerprint")
+        require(re.fullmatch("[0-9a-f]{64}" if pair else "[0-9a-f]{32}", key) and key not in result,
+                "Invalid or repeated fingerprint")
         require(len(lines) == len(FIELDS) + 2 and not lines[1], "Expected eight fields after a blank line")
         fields = []
         for name, line in zip(FIELDS, lines[2:]):
@@ -313,9 +316,9 @@ def public_names(accounts):
     return names
 
 
-def privacy(text, names):
+def privacy(text, names, pair=False):
     # Revalidate the entire blob, including old context a hosting service may show.
-    fields = [v for values in entries(text).values() for v in values]
+    fields = [v for values in entries(text, pair).values() for v in values]
     prose = " ".join(fields)
     require(not re.search(
         r"\b(?:github|gitlab|http|https|www|mailto|email|dot|com|org|noreply|url|dm|"
@@ -390,6 +393,13 @@ def packet(repo, remote, evidence, roster, candidates):
     return data
 
 
+def pair_sources(owners, evidence):
+    # Only decisions observable before the merge can explain its outcome.
+    eligible = {fingerprint(row["url"]) for row in evidence["records"]
+                if row.get("time") and not row.get("after_merge")}
+    return {key: sorted(values & eligible) for key, values in owners.items() if values & eligible}
+
+
 def prepare(repo, n):
     remote = latest(repo)
     evidence = collect(n)
@@ -405,10 +415,24 @@ def prepare(repo, n):
         if unseen:
             candidates[key] = sorted(unseen)
     print("Records", len(evidence["records"]), "· excluded", sum(evidence["excluded"].values()))
-    if not candidates:
+    sources = pair_sources(owners, evidence)
+    pairs = {}
+    for left, right in combinations(sorted(sources), 2):
+        key = left + "-" + right
+        old = read_blob(repo, remote, update(key)) if update(key) in tracked else ""
+        used = entries(old, pair=True)
+        count = sum(k[:32] in sources[left] and k[32:] in sources[right] for k in used)
+        if count < len(sources[left]) * len(sources[right]):
+            pairs[key] = old
+    if not candidates and not pairs:
         print("No new mapped evidence. No publication.")
         return
-    review = packet(repo, remote, evidence, roster, candidates)
+    review = packet(repo, remote, evidence, roster, owners)
+    if pairs:
+        review["pair_sources"] = sources
+        review["pair_updates"] = pairs
+        review["decisions"] = json.loads(read_blob(repo, remote, DECISIONS) or "[]")
+        print("Pairs to compare", len(pairs))
     session = Path(tempfile.mkdtemp(prefix="lesson-")).resolve()
     (session / "review.json").write_text(json.dumps(review, ensure_ascii=False, indent=2))
     state = dict(repo=str(repo), base=remote, number=n, evidence=evidence_digest(evidence))
@@ -429,6 +453,8 @@ def changed(work):
 def check(work, owners, roster, evidence):
     paths = changed(work)
     by_path = {update(k): k for k in owners}
+    sources = pair_sources(owners, evidence)
+    by_path.update({update(a + "-" + b): (a, b) for a, b in combinations(sorted(sources), 2)})
     require(paths <= by_path.keys(), "Unexpected edit. Use only mapped update files")
     require(not git(work, "diff", "--cached", "--name-only"), "Leave the draft index empty")
     names = sensitive_names(roster, evidence) if paths else set()
@@ -441,9 +467,19 @@ def check(work, owners, roster, evidence):
         text = f.read_bytes().decode("ascii")
         old = read_blob(work, "HEAD", path)
         require(text.startswith(old), "Preserve previous checks verbatim")
-        privacy(text, names)
-        new = entries(text).keys() - entries(old).keys()
-        require(new and new <= owners[key] and new.isdisjoint(added), "Missing or mismatched new evidence")
+        pair = isinstance(key, tuple)
+        privacy(text, names, pair)
+        checks = entries(text, pair)
+        new = checks.keys() - entries(old, pair).keys()
+        if pair:
+            left, right = key
+            stems = {Path(f["filename"]).stem.lower() for f in evidence["files"] if f.get("status") != "removed"}
+            require(all(checks[k][1].split()[0] in stems for k in new), "Inspect a changed file stem")
+            valid = all(k[:32] in sources[left] and k[32:] in sources[right]
+                        and k[:32] != k[32:] for k in new)
+        else:
+            valid = new <= owners[key]
+        require(new and valid and new.isdisjoint(added), "Missing or mismatched new evidence")
         added.update(new)
         blobs[path] = text
     return blobs, sorted(added)
@@ -489,8 +525,12 @@ def submit(repo, session, remote, owners, roster, evidence, fork=False, audit=Fa
         return
     base = git(work, "rev-parse", "HEAD")
     watched = [*blobs, ROSTER]
+    touched = {key for path in blobs for key in Path(path).stem.split("-")}
+    if any("-" in Path(path).stem for path in blobs):
+        watched.extend([DECISIONS, "skills/ascend-pr-review/scripts/plan.py"])
+        watched.extend(update(key) for key in touched)
     for profile in roster.values():
-        if update(profile["id"]) in blobs:
+        if profile["id"] in touched:
             profile_path = f"skills/{profile['name']}/SKILL.md"
             require(git(repo, "ls-tree", remote, "--", profile_path), "Missing target skill")
             watched.append(profile_path)

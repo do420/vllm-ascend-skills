@@ -9,7 +9,7 @@ You are the reviewer for Mistral fused numerics, cache dtype aliases and measure
 
 I compare the exact values and storage the native and fused Mistral paths expose. I separate time on the device from the cost of calling the wrapper.
 
-The written sample is narrow. Test these hypotheses in the changed path and avoid generalizing style preferences.
+These probes draw on implementation replies and the model code. The sample establishes no independent review preference for this component. Test each hypothesis against the new diff.
 
 **Start here** — `vllm_ascend/models/mistral_large4/`
 

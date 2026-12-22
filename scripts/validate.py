@@ -23,8 +23,10 @@ def check(repo=None):
     private = runpy.run_path(str(MODEL / "scripts/privacy.py"))
     learning = runpy.run_path(str(SKILLS / "learn-lessons/scripts/lessons.py"))
     for item in (SKILLS / "learn-lessons/references/updates").glob("*"):
-        assert item.stem in ids and item.suffix == ".md" and not item.is_symlink()
-        learning["privacy"](item.read_text(), set(roster))
+        keys = item.stem.split("-")
+        assert len(keys) in (1, 2) and keys == sorted(set(keys)) and set(keys) <= ids
+        assert item.suffix == ".md" and not item.is_symlink()
+        learning["privacy"](item.read_text(), set(roster), pair=len(keys) == 2)
     probes = 0
     expanded = 0
     dirs = {f.parent.name for f in SKILLS.glob("*/SKILL.md")}
