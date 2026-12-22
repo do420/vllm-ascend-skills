@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ascend PR Review"
+  short_description: "Review a PR privately with its code owner specialists"
+  default_prompt: "Use $ascend-pr-review on this vLLM Ascend PR. Show the verified findings here and ask before fixing anything."

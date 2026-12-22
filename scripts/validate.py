@@ -28,7 +28,8 @@ def check(repo=None):
     probes = 0
     expanded = 0
     dirs = {f.parent.name for f in SKILLS.glob("*/SKILL.md")}
-    assert dirs == {v["name"] for v in roster.values()} | {"learn-lessons", "ascend-model-adapt"}
+    reviewers = {v["name"] for v in roster.values()}
+    assert dirs == reviewers | {"learn-lessons", "ascend-model-adapt", "ascend-pr-review"}
     examples = set()
     for name in sorted(dirs):
         folder = SKILLS / name
@@ -36,7 +37,7 @@ def check(repo=None):
         assert re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", name) and "--" not in name
         assert text.startswith("---\nname: " + name + "\ndescription: ") and "\n---\n" in text
         assert "$" + name in (folder / "agents/openai.yaml").read_text()
-        if name.endswith("-pr-review"):
+        if name in reviewers:
             assert "## When I would let this through" in text
             role = roster[name[:-len("-pr-review")]]
             assert "../learn-lessons/references/updates/" + role["id"] + ".md" in text

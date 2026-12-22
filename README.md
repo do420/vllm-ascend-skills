@@ -2,7 +2,7 @@
 
 Use these Codex skills to adapt a model, review a change or learn from a merged PR. Choose a reviewer role by the behavior your change affects. Each role reviews the diff from its merge base. No skill speaks for a real reviewer or grants approval.
 
-[Reviewer directory](reviewers.md) · [Model adaptation](skills/ascend-model-adapt/SKILL.md) · [Learn lessons](skills/learn-lessons/SKILL.md) · [Method and checks](docs/method.md)
+[Reviewer directory](reviewers.md) · [Model adaptation](skills/ascend-model-adapt/SKILL.md) · [Private PR review](skills/ascend-pr-review/SKILL.md) · [Learn lessons](skills/learn-lessons/SKILL.md) · [Method and checks](docs/method.md)
 
 ## Review analysis at a glance
 
@@ -24,7 +24,7 @@ Each `+` marks a minimum count. The figures can grow as new reviews and skills a
 | Expanded reviewer profiles | 60+ |
 | Decision rules with a failure case and a passing control | 197+ |
 | Original inline review examples | 188+ |
-| **Total Codex skills** | **94+** |
+| **Total Codex skills** | **95+** |
 
 Review records include formal submissions, inline comments and discussion comments, including author replies and automation. Threads group inline comments and are counted separately. Some code owners are also committers. See the [counting method](docs/method.md#sample-and-attribution) for details.
 
@@ -58,7 +58,11 @@ Add `--head HEAD` to route a committed diff only. The owner helper uses the repo
 
 ### Get an independent review
 
-> Review the full diff against upstream/main. Pick two independent specialties for the changed contracts. Trace a new failure from its real caller and try to disprove it with a neighboring case. Deduplicate findings and draft concise technical comments. Keep all identities private. Leave the drafts local.
+When `$ascend-model-adapt` opens a PR, it starts `$ascend-pr-review` once in the same chat. For a PR opened elsewhere, use the prompt below from an Ascend checkout with GitHub CLI access. If upgrading an existing linked installation, run `python3 scripts/install.py ascend-pr-review` in the updated skills checkout and start a new session.
+
+> Use $ascend-pr-review on this PR. Show me the findings and ask before fixing anything.
+
+The coordinator groups code and regression tests by owner, runs one private review per matching specialist in batches of up to three, and verifies the findings. It skips CI, docs and release notes. Reply **Yes** for all verified fixes, select finding numbers or give custom instructions. Changes stay local. The workflow never posts a review or pushes fixes.
 
 Use the [directory](reviewers.md) to select a kernel, cache, quantization or documentation specialist. Invocation IDs preserve the full login in lowercase. These identifiers are for discovery only. Keep them out of generated reviews, proposals and reports.
 

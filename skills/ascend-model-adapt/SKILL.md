@@ -54,11 +54,11 @@ Trace every changed hunk against the merge base, including removed guards, tests
 - Compare against the actual base again. Remove incidental formatting, speculative compatibility layers, unused helpers, stale claims, fork release fragments and tests for deleted code. Explain every retained workaround. Verify path coverage and outstanding requests privately. Report the affected components only.
 - Deliver a concise change summary, reproduction commands and results, tested modes and limits, missing evidence and the next concrete validation. Include the PR draft or commit only when in scope. For an existing review, connect each request to a file and revision or to evidence for keeping the current design. Never attribute approval to someone based on a green run or a resolved thread.
 
-## Pick a second review
+## Review a newly opened PR
 
-From the Ascend root, run `python3 "$SKILL_DIR/scripts/reviewers.py" --base "$BASE"` with the skill directory and local target ref set. Set `ASCEND_PR_AUTHOR` privately if known to exclude the author. Supply `--head "$SHA"` for a precise committed diff. Otherwise the helper includes tracked changes and nonignored untracked files. You can also pass explicit repository-relative paths. Recheck deletions and both sides of renames. This advisory route does not verify live approvals, waivers or workflow policy.
+Immediately after successfully creating an authorized vLLM Ascend PR, including a draft, invoke `$ascend-pr-review` once in this chat with the returned PR number. Follow the sibling skill's instructions, delegate the matching reviews and wait for the user's fix decision. Skip this step if the user opted out, only a local draft was prepared or you are applying fixes from a review. This step grants no permission to publish.
 
-Choose complementary specialties by changed contract. Use `python3 "$SKILL_DIR/scripts/reviewers.py" --brief "$ROLE"` with each selected local code to load its technical instructions and merged updates without revealing a name. Keep role codes internal. When only the adaptation skill is installed, use the relevant component guide and current tests. Review independently before consolidating findings. Prefer the narrowest change that resolves the demonstrated defect. Separate missing proof from a known failure.
+If the sibling skill is unavailable, say so and review locally. For an explicitly requested local second opinion, use `scripts/reviewers.py --base "$BASE"` and its `--brief` mode. Keep role codes internal.
 
 ## Close the review loop
 
