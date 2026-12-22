@@ -5,7 +5,11 @@ from fnmatch import fnmatchcase
 import json
 import os
 from pathlib import Path
+import re
+import runpy
 import subprocess
+
+PRIVATE = runpy.run_path(str(Path(__file__).with_name("privacy.py")))
 
 ROSTER = Path(__file__).resolve().parent.parent / "references" / "reviewers.json"
 
@@ -66,24 +70,58 @@ def resolve(path, policy):
 
 def paths(root, base, head):
     fork = git(root, "merge-base", base, head or "HEAD").strip()
-    changed = git(root, "diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
+    changed = git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z",
                   fork, *([head] if head else []), "--")
     if not head:
         changed += git(root, "ls-files", "-z", "--others", "--exclude-standard")
     return sorted(set(changed.split("\x00")) - {""})
 
 
+def brief(key, roster, directory=ROSTER.parents[2]):
+    """Read the selected instructions locally without printing a routing name or file path."""
+    if not re.fullmatch("[0-9a-f]{16}", key):
+        raise ValueError
+    login, profile = next((u, r) for u, r in roster.items() if r["id"] == key)
+    if not re.fullmatch("[a-z0-9-]+", login) or profile["name"] != login + "-pr-review":
+        raise ValueError
+    folder = directory / profile["name"]
+    text = (folder / "SKILL.md").read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
+    # Replace local links with plain labels. The base checkout supplies live owner policy.
+    text = re.sub(r"\[([^\]]+)\]\(references/[^)]+\)", r"\1", text)
+    text = re.sub(r"Before deciding, read [^\n]+", "Use the applicable updates below if any.", text)
+    text = re.sub(r"If the current path needs another concrete case, [^\n]+\n\n", "", text)
+    text = text.replace("Check the component scope for boundaries.", "Verify the component boundaries.")
+    text = text.replace("allows the posting protocol", "allows a separate checked comment review "
+                        "using scripts/review.py from the skills checkout")
+    updates = directory / "learn-lessons/references/updates" / (key + ".md")
+    if updates.is_file():
+        latest = re.sub(r"^### Check [0-9a-f]{32}$", "### Additional check",
+                        updates.read_text(encoding="ascii"), flags=re.M)
+        text += "\n\n" + latest.strip()
+    if PRIVATE["contains_identity"](text, roster):
+        raise ValueError
+    return text
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="Ascend root")
-    parser.add_argument("--base", required=True, help="local target ref or SHA, e.g. upstream/main")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--brief", help="Read a local role by its opaque routing code")
+    mode.add_argument("--base", help="local target ref or SHA, e.g. upstream/main")
     parser.add_argument("--head", help="review only this commit instead of HEAD plus worktree")
-    parser.add_argument("--author", default="", help="PR author's GitHub handle to exclude")
+    parser.add_argument("--author", default=os.getenv("ASCEND_PR_AUTHOR", ""), help=argparse.SUPPRESS)
     parser.add_argument("files", nargs="*", help="optional explicit repository-relative paths")
     args = parser.parse_args()
     if args.files and args.head:
         parser.error("Pass explicit paths or --head, not both.")
     roster = json.loads(ROSTER.read_text(encoding="utf-8"))
+    if args.brief is not None:
+        try:
+            print(brief(args.brief, roster))
+        except (OSError, KeyError, ValueError, StopIteration, IndexError):
+            parser.error("No safe local instructions found. Check the selected installation.")
+        return
     try:
         def ref(s):
             return git(args.repo, "rev-parse", "--verify", "--end-of-options",
@@ -92,23 +130,35 @@ def main():
         head = ref(args.head) if args.head else None
         policy = list(rules(git(args.repo, "show", base + ":.github/CODEOWNERS")))
         names = args.files or paths(args.repo, base, head)
-    except subprocess.CalledProcessError as exc:
-        parser.error(exc.stderr.decode(errors="replace").strip() or "Base or merge base unavailable.")
+    except (OSError, subprocess.CalledProcessError):
+        parser.error("Check the local checkout and base ref privately.")
     print("Base", base, "| Advisory path routing only. Verify the live gate separately.")
     if not names:
         print("No changed paths found.")
-    for value in names:
+    protected = set(roster) | {x.lstrip("@").lower() for _, _, owners in policy for x in owners}
+    descriptions = {}
+    for index, value in enumerate(names, start=1):
         path = Path(value)
         if path.is_absolute() or ".." in path.parts:
             parser.error("Pass paths relative to the repository root.")
         owners, skipped = resolve(path.as_posix(), policy)
         eligible = [x for x in owners if x[1:].lower() != args.author.lstrip("@").lower()]
-        print(path.as_posix())
+        print("Changed file", index, "·", "private path" if
+              PRIVATE["contains_identity"](value, protected) else path.as_posix())
         if not eligible:
             print("  " + ("SKIP" if skipped else "Sole author" if owners else "No matching owner"))
         for login in eligible:
             info = roster.get(login[1:].lower())
-            print(" ", login.lstrip("@"), "→", "$" + info["name"] if info else "No local profile")
+            if not info or not re.fullmatch("[a-f0-9]{16}", info["id"]):
+                print("  No local profile")
+                continue
+            key = info["id"]
+            if key not in descriptions:
+                try:
+                    descriptions[key] = brief(key, roster).splitlines()[0].removeprefix("# Review ")
+                except (OSError, KeyError, ValueError, StopIteration, IndexError):
+                    descriptions[key] = "Install the matching profile to read its checks"
+            print("  Role", key, "·", descriptions[key])
     print("One matching owner can cover a file. Check outstanding change requests separately.")
 
 

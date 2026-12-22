@@ -14,6 +14,14 @@ Review evidence comes from other people's changes. Exclude detectable automation
 
 The original code anchor was examined at the review commit and compared with the PR head. Removed files may have moved. For 108 file-level or removed-side anchors an exact line comparison was unavailable. A retained line can be fixed in a caller. A squash can erase intermediate work. Only public material retained by GitHub was available. Hardware runs are contributor-reported. Reproduce consequential claims on the proposed head.
 
+## Review priorities
+
+The directory counts **distinct PRs** per role. Formal reviews exclude detected automation, self-reviews and dismissed reviews. Written activity includes potentially useful nonempty reviews, inline messages and discussion after filtering obvious commands and acknowledgements. A mass ownership update is excluded from the written count. An operational note can survive the filter. Treat these counts as activity signals only. Supplementary examples in the scope files are separate.
+
+The expanded profiles contain 197 additional checks across 60 roles. Of these, 145 are supported on multiple distinct PRs, 40 are based on a single observed case and 12 are explicit code-derived probes. The evidence groups overlap and cover 284 of the 400 PRs. These figures apply to this expansion. A check can generalize the failure mechanism and add a new example. The frequency concerns the underlying theme, not every detail of the proposed test.
+
+Count each topic once per role per PR, even after several rounds of discussion. The displayed frequencies are conservative lower bounds for the reviewed sample. Rank applicable themes by recurrence. Re-evaluate severity using the new code. A demonstrated data corruption bug takes precedence over a common test simplification. The expanded set includes every current committer and all roles with seven or more formal PRs or at least 30 assigned files. Additional depth follows written evidence and scope. Avoid inferring intent from activity.
+
 ## Design choices
 
 - **Role before checklist.** A short identity gives each reviewer a professional objective. A scope list tells the agent where to start. Concrete triggers, checks, counterexamples and stopping conditions keep a role grounded in actual execution. See [Codex prompting guidance](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide).
@@ -23,8 +31,14 @@ The original code anchor was examined at the review commit and compared with the
 
 ## Behavioral checks to repeat after edits
 
+Start with a new diff. State which caller can reach each changed decision and which input could invalidate a finding. Include at least one plausible clean change. Distinguish a local experiment from a device run. Reject an output that identifies anyone or relies on precedent alone.
+
 | Prompt input | Expected finding | Neighbor that should pass |
 |---|---|---|
+| A replay allocates 128 rows and writes every slot on a 127-row step. Three mocked inputs see the same capacity. | Flag the write to the inactive row and propose a sentinel at index 127. Treat equivalent mock rows as a separate optional cleanup. | The write mask follows live rows and numerical cases straddle distinct tile boundaries. |
+| A two-page buffer has 4,096 bytes of keys and 256 bytes of scales per page. The scale view mistakenly advances 1,024 FP32 values. | Show that the second scale starts 256 bytes early and overwrites the key tail. | The scale stride is 1,088 FP32 elements and the key stride is 2,176 BF16 elements. Both operators honor those strides. |
+| An inference adapter converts a parameter to a plain tensor for a graph consumer. | Replace the detached view with a detached clone. A pointer assertion must fail even though the value assertion passes. | The detached view shares storage, the original gradient flag is unchanged and an ordinary tensor keeps its identity. |
+| A guide requires a host file and links to a section that only describes different rank tables. | Ask where to obtain the file, when it is required and how to mount it. A working anchor is insufficient. | The target explains how to create the file and limits the mount to the correct version and transport. |
 | TP2, EP off, eight local experts. The model divides total experts by process-group size. | Explain the four-versus-eight discrepancy. Read the loaded layer and check the existing two-card case. | The value already comes from the loaded layer and agrees on both ranks. |
 | Three mocked widths all select the same tile. A nightly sweep checks different numerical layouts. | Collapse duplicate mock rows. Retain the numerical sweep and the distinct threshold. | The widths cross different masks or exercise distinct dispatch conditions. |
 | A supported device returns an empty result when the optional kernel is unavailable. | Trace the consumer and put the native fallback at the device boundary. | A documented in-place operation returns no value and the caller consumes the mutated tensor correctly. |
@@ -32,4 +46,4 @@ The original code anchor was examined at the review commit and compared with the
 | A docs command parses but a comment breaks shell continuation. | Capture the actual argument vector and show which option disappeared. | A harmless stub receives every documented option under the same shell. |
 | One person received a release-only approval before changing startup behavior. | Keep technical review open and seek evidence for the new guard. | The current review explicitly verified that guard at the same revision. |
 
-These are evaluation scenarios. Passing structural tests alone cannot establish that a model will reproduce an individual’s judgment. No skill is affiliated with or endorsed by the people named in it.
+The tensor and documentation cases were tested on two additional merged changes outside the 400-PR sample. They inform transfer checks only. The isolated CPU experiment used a mocked device operator. The guide review checked the link and surrounding instructions. Neither test establishes device behavior. Passing structural tests alone cannot establish that a model will reproduce an individual’s judgment. No skill is affiliated with or endorsed by the people named in it.

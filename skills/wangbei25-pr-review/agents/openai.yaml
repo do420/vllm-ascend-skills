@@ -1,4 +1,4 @@
 interface:
   display_name: "Wangbei25 PR Review"
   short_description: "Review Vision relative-position bias, attention reshaping and…"
-  default_prompt: "Use $wangbei25-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $wangbei25-pr-review to review the entire current diff. Check vision relative-position bias, attention reshaping and BNSD layout where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

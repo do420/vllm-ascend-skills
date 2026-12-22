@@ -9,6 +9,9 @@ class ReviewTests(unittest.TestCase):
     def setUp(self):
         self.comment = {"path": "a.py", "line": 42, "body": "Does the native branch restore the input dtype?"}
         self.draft = {"pr": 1, "head": "a" * 40, "comments": [self.comment]}
+        names = patch.dict(review.LESSONS, {"public_names": lambda users: users | {"exampleperson"}})
+        names.start()
+        self.addCleanup(names.stop)
         self.calls = []
         self.phase = 0
         self.changed = False
@@ -57,6 +60,26 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.invoke()
         self.assertFalse(self.calls)
+
+    def test_reject_identifiers_even_without_tag(self):
+        account = sorted(review.PRIVACY["protected"]())[0]
+        for value in [account.upper(), account + "-pr-review", "example_person", "fixture",
+                      "Reviewer said so", "www.example.invalid", "github.com/user",
+                      "a" + chr(0x200B) + "b", chr(0xFF20) + "user", "%40user",
+                      "[see this](somewhere)", "&commat;test"]:
+            self.comment["body"] = value
+            for post in (False, True):
+                with self.assertRaises(ValueError):
+                    self.invoke(post)
+        self.assertFalse(self.calls)
+
+    def test_messages_omit_identity(self):
+        for mode in (False, True):
+            output = io.StringIO()
+            with patch.object(review, "api", self.api), contextlib.redirect_stdout(output):
+                review.run(self.draft, mode)
+            self.assertNotIn("fixture", output.getvalue())
+            self.assertNotIn("https", output.getvalue())
 
     def test_diff(self):
         patch_text = "@@ -3 +4,2 @@\n-a\n+b\n+c\n@@ -8 +15,2 @@\n a\n+z"

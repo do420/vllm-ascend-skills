@@ -6,6 +6,7 @@ This inventory neither imports the model nor establishes runtime support.
 import argparse
 import json
 import os
+import runpy
 import subprocess
 from pathlib import Path
 
@@ -142,9 +143,13 @@ def main():
     if not args.checkpoint and not args.arch:
         parser.error("Supply --checkpoint or --arch")
     try:
-        print(json.dumps(inspect(args), indent=2))
-    except (OSError, ValueError) as error:
-        parser.error(str(error))
+        data = json.dumps(inspect(args), ensure_ascii=False, indent=2)
+        privacy = runpy.run_path(str(Path(__file__).with_name("privacy.py")))
+        if privacy["contains_identity"](data, privacy["protected"]()):
+            parser.error("Review checkpoint metadata privately. Identifying text was detected.")
+        print(data)
+    except (OSError, ValueError, TypeError):
+        parser.error("Verify local metadata and paths privately.")
 
 
 if __name__ == "__main__":

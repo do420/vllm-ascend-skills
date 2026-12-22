@@ -1,4 +1,4 @@
 interface:
   display_name: "SijieFu PR Review"
   short_description: "Review xlite binary compatibility, hybrid adapters and block…"
-  default_prompt: "Use $sijiefu-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $sijiefu-pr-review to review the entire current diff. Check Xlite binary compatibility, hybrid adapters and block table conversion where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

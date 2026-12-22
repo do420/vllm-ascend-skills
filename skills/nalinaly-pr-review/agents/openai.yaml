@@ -1,4 +1,4 @@
 interface:
   display_name: "nalinaly PR Review"
   short_description: "Review public graph APIs and scoped compute-core limits"
-  default_prompt: "Use $nalinaly-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $nalinaly-pr-review to review the entire current diff. Check public graph APIs and scoped compute-core limits where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Karryking3 PR Review"
   short_description: "Review Qwen QSA cache formats, transfer layout and kernel…"
-  default_prompt: "Use $karryking3-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $karryking3-pr-review to review the entire current diff. Check Qwen QSA cache formats, transfer layout and kernel specializations where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

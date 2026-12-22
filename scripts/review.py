@@ -3,9 +3,13 @@ import argparse
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import sys
 
+SKILLS = Path(__file__).resolve().parents[1] / "skills"
+PRIVACY = runpy.run_path(str(SKILLS / "ascend-model-adapt/scripts/privacy.py"))
+LESSONS = runpy.run_path(str(SKILLS / "learn-lessons/scripts/lessons.py"))
 REPOSITORY = "vllm-project/vllm-ascend"
 
 
@@ -15,7 +19,7 @@ def api(endpoint, *, pages=False, payload=None):
         args += ["--paginate", "--slurp"]
     if payload:
         args += ["--method", "POST", "--input", "-"]
-    raw = subprocess.check_output(args, text=True, input=json.dumps(payload) if payload else None)
+    raw = subprocess.check_output(args, text=True, stderr=subprocess.PIPE, input=json.dumps(payload) if payload else None)
     obj = json.loads(raw)
     return [item for page in obj for item in page] if pages else obj
 
@@ -46,7 +50,7 @@ def run(draft, post=False):
     require(type(n) is int and n > 0 and re.fullmatch("[0-9a-f]{40}", sha), "Invalid PR or SHA")
     rows = draft["comments"]
     require(isinstance(rows, list) and rows, "Provide at least one comment")
-    sender = api("user")["login"]
+    accounts = {api("user")["login"].lower()} | PRIVACY["protected"]()
     target = f"repos/{REPOSITORY}/pulls/{n}"
 
     def current():
@@ -56,18 +60,25 @@ def run(draft, post=False):
 
     pr = current()
     base = pr["base"]["sha"]
-    print(f"Authenticated as {sender}. Review {REPOSITORY} PR {n} at {sha}")
+    print(f"Upstream review {n} at {sha}")
     files = api(target + "/files?per_page=100", pages=True)
     require(len(files) == pr["changed_files"], "Incomplete GitHub file list")
     lines = {f["filename"]: additions(f.get("patch") or "") for f in files}
     previous = api(target + "/comments?per_page=100", pages=True)
     existing = {(r["path"], r.get("line"), r["body"].strip()) for r in previous}
+    for row in [pr, *previous, *api(target + "/reviews?per_page=100", pages=True),
+                *api(f"repos/{REPOSITORY}/issues/{n}/comments?per_page=100", pages=True)]:
+        accounts.add((row.get("user") or {}).get("login", "").lower())
+    for field in ("assignees", "requested_reviewers"):
+        accounts.update(user["login"].lower() for user in pr.get(field, []))
+    names = LESSONS["public_names"](accounts - {""})
     payload = []
     for comment in rows:
         path, num, text = comment["path"], comment["line"], comment["body"].strip()
         require(type(num) is int and num in lines.get(path, set()), "Use a visible added line")
-        require(text and not re.search(r"@|#\d|github\.com/[^/]+/[^/]+/(?:pull|issues)/", text, re.I),
-                "Remove mentions, issue links and shorthand")
+        require(text and PRIVACY["check_comment"](text, names)
+                and not PRIVACY["contains_identity"](path, accounts),
+                "Remove personal references, links, mentions and attributions")
         key = path, num, text
         require(key not in existing, "Duplicate inline comment")
         existing.add(key)
@@ -75,7 +86,8 @@ def run(draft, post=False):
     require(current()["base"]["sha"] == base, "PR base advanced, compare again")
     data = {"commit_id": sha, "event": "COMMENT", "comments": payload}
     if post:
-        print(api(target + "/reviews", payload=data)["html_url"])
+        api(target + "/reviews", payload=data)
+        print("Submitted a comment review.")
     else:
         print("Preview only. No comments submitted.")
         print(json.dumps(data, ensure_ascii=False, indent=2))
@@ -88,5 +100,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         run(json.loads(args.draft.read_text()), args.post)
-    except (OSError, AttributeError, ValueError, TypeError, KeyError, subprocess.CalledProcessError) as error:
-        sys.exit(f"Stopped. Inspect GitHub before retrying any submission. {error}")
+    except Exception:
+        sys.exit("Stopped. Check privacy, authorization, destination, current lines and existing reviews privately.")

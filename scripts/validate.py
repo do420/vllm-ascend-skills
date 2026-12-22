@@ -14,8 +14,19 @@ MODEL = SKILLS / "ascend-model-adapt"
 def check(repo=None):
     data = json.loads((ROOT / "owners.json").read_text())
     roster = json.loads((MODEL / "references/reviewers.json").read_text())
-    expected = {u.lower(): {"name": u.lower() + "-pr-review"} for u in data["people"]}
-    assert roster == expected, "Regenerate reviewer mapping"
+    assert set(roster) == {u.lower() for u in data["people"]}, "Regenerate reviewer mapping"
+    ids = set()
+    for login, role in roster.items():
+        assert set(role) == {"name", "id"} and role["name"] == login + "-pr-review"
+        assert re.fullmatch("[a-f0-9]{16}", role["id"]) and role["id"] not in ids
+        ids.add(role["id"])
+    private = runpy.run_path(str(MODEL / "scripts/privacy.py"))
+    learning = runpy.run_path(str(SKILLS / "learn-lessons/scripts/lessons.py"))
+    for item in (SKILLS / "learn-lessons/references/updates").glob("*"):
+        assert item.stem in ids and item.suffix == ".md" and not item.is_symlink()
+        learning["privacy"](item.read_text(), set(roster))
+    probes = 0
+    expanded = 0
     dirs = {f.parent.name for f in SKILLS.glob("*/SKILL.md")}
     assert dirs == {v["name"] for v in roster.values()} | {"learn-lessons", "ascend-model-adapt"}
     examples = set()
@@ -27,6 +38,18 @@ def check(repo=None):
         assert "$" + name in (folder / "agents/openai.yaml").read_text()
         if name.endswith("-pr-review"):
             assert "## When I would let this through" in text
+            role = roster[name[:-len("-pr-review")]]
+            assert "../learn-lessons/references/updates/" + role["id"] + ".md" in text
+            assert "## Review this revision" in text and "Never reveal identities" in text
+            body = re.sub(r"\]\(references/[^)]+\)", "]", text.split("---\n", 2)[-1])
+            assert not private["contains_identity"](body, roster), "Remove personal references"
+            counts = [int(n or bool(one)) for n, one in re.findall(
+                r"^### .* · (?:repeated on at least (\d+) PRs|(one) observed case|code-derived check)$",
+                text, re.M)]
+            assert counts == sorted(counts, reverse=True), name
+            assert text.count("**Try this**") == text.count("**When to stop**") == len(counts), name
+            expanded += bool(counts)
+            probes += len(counts)
             assert len(re.findall(r"^\d+\. ", text, re.M)) >= 3, name
             comments = re.findall(r"^> (.*)", text, re.M)
             assert len(comments) >= 2, name
@@ -74,6 +97,7 @@ def check(repo=None):
             assert profile["role"] == role, login
             assert profile["paths"] == counts[login.lower()], login
         print("Verified", len(mapping), "owners and", len(active), "committers across", len(files), "paths")
+    print("Verified", probes, "paired checks across", expanded, "expanded profiles")
     print("Verified", len(dirs), "skills and", len(examples), "unique inline examples")
 
 

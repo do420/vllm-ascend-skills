@@ -1,4 +1,4 @@
 interface:
   display_name: "zhangsicheng5 PR Review"
   short_description: "Review Sparse KV offload, delayed D2H ownership and slot…"
-  default_prompt: "Use $zhangsicheng5-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $zhangsicheng5-pr-review to review the entire current diff. Check sparse KV offload, delayed D2H ownership and slot retirement where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

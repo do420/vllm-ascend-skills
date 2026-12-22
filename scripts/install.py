@@ -13,7 +13,7 @@ def install(destination, names, copy=False):
     requested = sorted(set(names or sources))
     invalid = set(requested) - set(sources)
     if invalid:
-        raise ValueError(f"Unknown skills: {sorted(invalid)}")
+        raise ValueError("One or more skill IDs were not found.")
     destination.mkdir(parents=True, exist_ok=True)
     conflicts = []
     for name in requested:
@@ -23,7 +23,7 @@ def install(destination, names, copy=False):
         if target.is_symlink() or target.exists():
             conflicts.append(name)
     if conflicts:
-        raise ValueError("No files changed. Existing skills need manual reconciliation: " + ", ".join(conflicts))
+        raise ValueError(f"No files changed. Resolve {len(conflicts)} installation conflicts privately.")
     for name in requested:
         target = destination / name
         if target.is_symlink():
@@ -32,7 +32,7 @@ def install(destination, names, copy=False):
             shutil.copytree(sources[name], target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         else:
             target.symlink_to(sources[name], target_is_directory=True)
-    print(f"{len(requested)} skills available at {destination}")
+    print(f"{len(requested)} skills available")
 
 
 if __name__ == "__main__":
@@ -44,5 +44,7 @@ if __name__ == "__main__":
     args = cli.parse_args()
     try:
         install(args.dest.expanduser(), args.names, args.copy)
-    except (OSError, ValueError) as exc:
+    except OSError:
+        sys.exit("Check the installation destination privately.")
+    except ValueError as exc:
         sys.exit(str(exc))

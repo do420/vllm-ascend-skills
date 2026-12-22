@@ -1,4 +1,4 @@
 interface:
   display_name: "Dawn952 PR Review"
   short_description: "Review Windowed MLA registration, Kimi KDA dependencies and…"
-  default_prompt: "Use $dawn952-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $dawn952-pr-review to review the entire current diff. Check windowed MLA registration, Kimi KDA dependencies and local TP where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

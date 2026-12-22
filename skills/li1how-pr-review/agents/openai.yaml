@@ -1,4 +1,4 @@
 interface:
   display_name: "li1how PR Review"
   short_description: "Review PCP and DCP layout transitions, KV shard identity and…"
-  default_prompt: "Use $li1how-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $li1how-pr-review to review the entire current diff. Check PCP and DCP layout transitions, KV shard identity and communication cost where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

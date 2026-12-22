@@ -1,4 +1,4 @@
 interface:
   display_name: "realliujiaxu PR Review"
   short_description: "Review deployment fidelity, pinned cache APIs and temporary…"
-  default_prompt: "Use $realliujiaxu-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $realliujiaxu-pr-review to review the entire current diff. Check deployment fidelity, pinned cache APIs and temporary scheduler patches where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

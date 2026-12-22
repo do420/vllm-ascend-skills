@@ -1,4 +1,4 @@
 interface:
   display_name: "ApsarasX PR Review"
   short_description: "Review Graph capability, compilation hooks and retiring…"
-  default_prompt: "Use $apsarasx-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $apsarasx-pr-review to review the entire current diff. Check graph capability, compilation hooks and retiring compatibility paths where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

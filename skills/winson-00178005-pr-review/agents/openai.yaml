@@ -1,4 +1,4 @@
 interface:
   display_name: "winson-00178005 PR Review"
   short_description: "Review padding safety, precise assertions and recovery retries"
-  default_prompt: "Use $winson-00178005-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $winson-00178005-pr-review to review the entire current diff. Check padding safety, precise assertions and recovery retries where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

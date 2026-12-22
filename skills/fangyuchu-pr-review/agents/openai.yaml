@@ -1,4 +1,4 @@
 interface:
   display_name: "fangyuchu PR Review"
   short_description: "Review Worker recovery, expert redistribution and rank agreement"
-  default_prompt: "Use $fangyuchu-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $fangyuchu-pr-review to review the entire current diff. Check worker recovery, expert redistribution and rank agreement where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

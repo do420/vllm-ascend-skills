@@ -11,7 +11,38 @@ from unittest.mock import patch
 import lessons as ll
 
 
+KEY = "b1157d7ef0de0032"
+ROSTER = {"r": {"name": "r-pr-review", "id": KEY}}
+
+
+def example(link):
+    return f"""### Check {ll.fingerprint(link)}
+
+- Trigger speculative decoding reuses a rotary cache.
+- Inspect position_ids after the second rejected token.
+- Failure the retry reads the discarded slot.
+- Repair rewind the cursor before gathering cache rows.
+- Probe a static trace finds stale rows after rejection.
+- Control fully accepted proposals keep the cursor monotonic.
+- Outcome the merged path rewinds before the gather.
+- Comment could the retry read a discarded slot here?
+"""
+
+
 class Collector(unittest.TestCase):
+    def test_current_roles_exclude_former_members_and_inactive_entries(self):
+        at = chr(64)
+        policy = f"# /docs {at}skip\n/source {at}active\n"
+        people = (
+            f"## Committers\n| Full Name | [{at}eligible] |\n"
+            f"## Emeritus\n| Old Name | [{at}retired] |\n"
+        )
+        responses = [{"content": ll.base64.b64encode(t.encode())} for t in (policy, people)]
+        with patch.object(ll, "api", side_effect=responses):
+            accounts, names = ll.roles()
+            self.assertEqual(accounts, {"active", "eligible"})
+            self.assertEqual(names, {"full", "name", "full name"})
+
     def test_pagination_and_role_filters(self):
         def event(login, idx, body="Use the real caller", **kwargs):
             return dict(
@@ -31,7 +62,7 @@ class Collector(unittest.TestCase):
             head={"sha": "h"},
             merge_commit_sha="m",
         )
-        with patch.object(ll, "roles", return_value={"r", "a"}), patch.object(ll, "command") as cli:
+        with patch.object(ll, "roles", return_value=({"r", "a"}, set())), patch.object(ll, "command") as cli:
             cli.side_effect = list(
                 map(
                     json.dumps,
@@ -43,10 +74,12 @@ class Collector(unittest.TestCase):
                                 event("r", 2, state="DISMISSED"),
                                 event("r", 3, "<!-- release-note-review-bot -->"),
                                 event("r", 4, "", state="APPROVED"),
+                                event("r", 11, "<!-- review-hub head: fixture -->"),
                             ]
                         ],
                         [
                             [
+                                event("r", 12, pull_request_review_id=11),
                                 event("r", 5, pull_request_review_id=2),
                                 event("r", 6, pull_request_review_id=3),
                             ],
@@ -62,19 +95,72 @@ class Collector(unittest.TestCase):
                 all("--paginate" in c.args and "--slurp" in c.args for c in cli.call_args_list[1:])
             )
             self.assertEqual(
-                ll.targets(evidence, {"r": {"name": "r-pr-review"}}),
-                {"r-pr-review": {ll.URL + "1#discussion_r7"}},
+                ll.targets(evidence, ROSTER),
+                {KEY: {ll.fingerprint(ll.URL + "1#discussion_r7")}},
             )
+            self.assertIn("other", evidence["participants"])
+            self.assertIn("a", evidence["participants"])
             self.assertTrue(evidence["records"][-1]["after_merge"])
-            self.assertEqual(sum(evidence["excluded"].values()), 5)
+            self.assertEqual(sum(evidence["excluded"].values()), 7)
+            self.assertEqual(evidence["records"][0]["skip"], "context only")
             cli.side_effect = [json.dumps(dict(pr, merged_at=None))]
             with self.assertRaisesRegex(ValueError, "merged"):
                 ll.collect("1")
 
+    def test_minimize_private_packet(self):
+        src = ll.URL + "21#discussion_r9"
+        review = dict(
+            participants=["fixtureuser"],
+            aliases=["exampleperson"],
+            records=[dict(
+                login="r", url=src, body="fixtureuser " + chr(64) + "someone " + src,
+                diff_hunk="--- ExamplePerson", path="src/fixtureuser/foo.py",
+            ), dict(login="a", skip="context only", body="Timing fixed")],
+            files=[dict(filename="x", patch="fixtureuser ExamplePerson", raw_url=src)],
+        )
+        with patch.object(ll, "public_names", side_effect=lambda x: x), patch.object(
+            ll, "read_blob", return_value="---\nname: r-pr-review\n---\n\nKeep the caller stable."
+        ):
+            result = ll.packet(None, None, review, ROSTER, {KEY: [ll.fingerprint(src)]})
+        self.assertIsNone(result["records"][1]["profile"])
+        self.assertIsNone(result["records"][1]["fingerprint"])
+        self.assertEqual(result["records"][0]["profile"], KEY)
+        self.assertEqual(result["records"][0]["fingerprint"], ll.fingerprint(src))
+        self.assertIn("Keep the caller stable", result["profiles"][KEY])
+        self.assertNotRegex(json.dumps(result).lower(), "github.com|exampleperson|fixtureuser|someone|r-pr-review")
+
     def test_distinct_citation_ids(self):
         a = ll.URL + "77#discussion_r123"
-        self.assertEqual(ll.citations_in("Example " + a + "4"), {a + "4"})
-        self.assertNotIn(a, ll.citations_in(a + "4"))
+        self.assertNotEqual(ll.fingerprint(a), ll.fingerprint(a + "4"))
+        self.assertEqual(len(ll.entries(example(a) + "\n" + example(a + "4"))), 2)
+        with self.assertRaises(ValueError):
+            ll.entries(example(a) + "\n" + example(a))
+        with self.assertRaisesRegex(ValueError, "mapping"):
+            ll.targets({"records": []}, dict(ROSTER, second={"name": "second-pr-review", "id": KEY}))
+
+    def test_private_name_check(self):
+        response = {"data": {"u0": {"name": "Sample Human", "login": "operator123"}}}
+        with patch.object(ll, "command", return_value=json.dumps(response)) as cli:
+            names = ll.public_names({"operator123"})
+            self.assertTrue({"sample", "human", "operator123"} <= names)
+            self.assertNotIn("operator123", str(cli.call_args.args))
+            self.assertNotIn("mutation", cli.call_args.kwargs["stdin"])
+        with patch.object(ll, "command", return_value='{"errors": [{}]}'):
+            with self.assertRaisesRegex(ValueError, "account"):
+                ll.public_names({"operator123"})
+        with self.assertRaisesRegex(ValueError, "failed") as raised:
+            ll.command("git", "unknown-operator123")
+        self.assertNotIn("operator123", str(raised.exception))
+
+
+    def test_redact_non_latin_display_name(self):
+        response = {"data": {"u0": {"name": "示例用户名", "login": "demo"}}}
+        with patch.object(ll, "command", return_value=json.dumps(response)):
+            check = ll.public_names({"demo"})
+        self.assertIn("示例用户名", check)
+        with patch.object(ll, "sensitive_names", return_value=check):
+            data = ll.packet(None, None, dict(records=[], files=[{"patch": "示例用户名 change"}]), {}, {})
+            self.assertEqual(data["files"][0]["patch"], "[redacted] change")
 
     def test_wrong_origin_and_fork(self):
         with patch.object(
@@ -110,12 +196,14 @@ class GitWorkflow(unittest.TestCase):
         for key, value in [
             ("verify_origin", lambda _: None),
             ("api", self.github),
+            ("public_names", lambda users: users | {"firstname", "surname"}),
             (
                 "collect",
                 lambda n: {
                     "number": n,
                     "source": ll.URL + n,
                     "excluded": {},
+                    "participants": ["private-person", "testperson"],
                     "records": [dict(id=7, state=None, login="r", skip=None, url=self.source)],
                 },
             ),
@@ -128,7 +216,7 @@ class GitWorkflow(unittest.TestCase):
         self.identity(self.repo)
         roster = self.repo / ll.ROSTER
         roster.parent.mkdir(parents=True)
-        roster.write_text('{"r":{"name":"r-pr-review"}}')
+        roster.write_text(json.dumps(ROSTER))
         profile = self.repo / self.path
         profile.mkdir()
         (profile / "SKILL.md").write_text("---\nname: r-pr-review\ndescription: review\n---\n\nFirst rule.\n")
@@ -149,16 +237,18 @@ class GitWorkflow(unittest.TestCase):
         if self.fail_once:
             self.fail_once = False
             raise ValueError("interrupted")
-        result = dict(create, html_url="https://example.invalid/proposal", state="open")
+        result = dict(create, number=22, html_url="https://example.invalid/proposal", state="open")
         self.prs.append(result)
         return result
 
     def edit(self, session):
-        path = session / "draft" / self.path
-        with (path / "SKILL.md").open("a") as f:
-            f.write("\nTest the real caller. [Notes](references/lessons.md)\n")
-        (path / "references").mkdir()
-        (path / ll.LESSONS).write_text("Context " + self.source + "\n")
+        path = session / "draft" / ll.update(KEY)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a") as f:
+            if path.stat().st_size:
+                f.write("\n")
+            f.write(example(self.source))
+        return path
 
     def advance(self, path):
         (self.peer / path).write_text("another change\n")
@@ -178,6 +268,8 @@ class GitWorkflow(unittest.TestCase):
         session = ll.prepare(self.repo, "12")
         self.assertIn("diverged", self.output.getvalue())
         self.edit(session)
+        ll.publish(session, audit=True)
+        self.assertFalse(self.prs)
         self.advance("further")
         self.fail_once = True
         with self.assertRaisesRegex(ValueError, "interrupted"):
@@ -187,6 +279,8 @@ class GitWorkflow(unittest.TestCase):
         ll.publish(session)
         ll.publish(session)
         self.assertEqual(len(self.prs), 1)
+        self.assertTrue(self.prs[0]["draft"])
+        self.assertEqual(set(self.prs[0]), {"head", "base", "title", "body", "draft", "number", "html_url", "state"})
         for field in ("title", "body"):
             self.assertNotRegex(self.prs[0][field], r"[@#]|https?://|r-pr-review")
         head = self.prs[0]["head"]
@@ -195,12 +289,23 @@ class GitWorkflow(unittest.TestCase):
         self.assertEqual(git(self.repo, "status", "--porcelain"), status)
         self.assertEqual(
             set(git(self.bare, "diff", "--name-only", "main..." + head).splitlines()),
-            {self.path + "/SKILL.md", self.path + "/" + ll.LESSONS},
+            {ll.update(KEY)},
         )
+        self.assertRegex(head, r"^learn/[0-9a-f]{20}$")
+        self.assertEqual(git(self.bare, "log", "-1", "--format=%an %cn", head), " ".join([ll.IDENTITY]*2))
+        self.assertEqual(git(self.bare, "show", head + ":" + ll.update(KEY)), example(self.source).strip())
+        self.assertNotRegex(self.output.getvalue(), r"example.invalid|private-person|testperson|github.com|r-pr-review")
         git(self.peer, "fetch", "origin", head)
         git(self.peer, "merge", "--no-edit", "FETCH_HEAD")
         git(self.peer, "push", "origin", "main")
         self.assertIsNone(ll.prepare(self.repo, "12"))
+        self.source += "4"
+        second = ll.prepare(self.repo, "12")
+        notes = self.edit(second)
+        ll.publish(second, audit=True)
+        notes.write_text(example(self.source))
+        with self.assertRaisesRegex(ValueError, "Preserve"):
+            ll.publish(second)
 
     def test_noop_extraneous_path_wrong_evidence_and_conflict(self):
         session = ll.prepare(self.repo, "12")
@@ -210,23 +315,81 @@ class GitWorkflow(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unexpected edit"):
             ll.publish(session)
         bad.unlink()
-        self.edit(session)
-        notes = session / "draft" / self.path / ll.LESSONS
-        notes.write_text(self.source + "4")
-        with self.assertRaisesRegex(ValueError, "Missing new evidence"):
+        notes = self.edit(session)
+        notes.write_text(example(self.source + "4"))
+        with self.assertRaisesRegex(ValueError, "evidence"):
             ll.publish(session)
-        notes.write_text(self.source + " " + self.source + "4")
-        with self.assertRaisesRegex(ValueError, "Missing new evidence"):
+        notes.write_text(example(self.source))
+        with self.assertRaisesRegex(ValueError, "audit"):
             ll.publish(session)
-        notes.write_text(self.source + " " + chr(64) + "reviewer")
-        with self.assertRaisesRegex(ValueError, "tags"):
+        ll.publish(session, audit=True)
+        notes.write_text(example(self.source).replace("rotary", "sparse"))
+        with self.assertRaisesRegex(ValueError, "audit"):
             ll.publish(session)
-        notes.write_text(self.source)
+        notes.write_text(example(self.source))
         self.advance(self.path + "/SKILL.md")
         with self.assertRaisesRegex(ValueError, "Remote changed"):
             ll.publish(session)
         self.assertFalse(self.prs)
         self.assertEqual(ll.git(self.bare, "branch", "--list", "learn/*"), "")
+
+    def test_private_edits_blocked(self):
+        session = ll.prepare(self.repo, "12")
+        notes = self.edit(session)
+        ll.publish(session, audit=True)
+        for value in [
+            "private_person", "private person", "privateperson", "testperson", "firstname", "surname",
+            "other Name", "reviewer asked", "according to", "requested by", "pull request", "pr1234",
+            "owner", "name" + chr(64) + "example.com", chr(64) + "someone", "＠someone",
+            "https://example.invalid", "[user](link)", "a%40b", "#" + "123", "someone.example",
+            "<user>", "someone\u200b", "testperson-pr-review",
+        ]:
+            with self.subTest(value=value):
+                notes.write_text(example(self.source).replace("rotary", value))
+                with self.assertRaises(ValueError):
+                    ll.publish(session)
+        self.assertFalse(self.prs)
+        self.assertEqual(ll.git(self.bare, "branch", "--list", "learn/*"), "")
+
+    def test_stale_source_and_private_session(self):
+        session = ll.prepare(self.repo, "12")
+        self.assertNotRegex((session / "review.json").read_text(), "private-person|testperson|github.com|r-pr-review")
+        self.edit(session)
+        ll.publish(session, audit=True)
+        self.source += "4"
+        with self.assertRaisesRegex(ValueError, "Upstream review changed"):
+            ll.publish(session)
+        self.assertFalse(self.prs)
+        self.assertEqual(ll.git(self.bare, "branch", "--list", "learn/*"), "")
+
+    def test_no_automatic_requests_when_owner_file_appears(self):
+        session = ll.prepare(self.repo, "12")
+        self.edit(session)
+        ll.publish(session, audit=True)
+        (self.peer / ".github").mkdir()
+        self.advance(".github/CODEOWNERS")
+        ll.publish(session)
+        self.assertEqual(len(self.prs), 1)
+        self.assertTrue(self.prs[0]["draft"])
+        for key in ("reviewers", "requested_reviewers", "assignees", "labels"):
+            self.assertNotIn(key, self.prs[0])
+
+    def test_retry_rejects_unverified_commit_identity(self):
+        session = ll.prepare(self.repo, "12")
+        self.edit(session)
+        ll.publish(session, audit=True)
+        self.fail_once = True
+        with self.assertRaisesRegex(ValueError, "interrupted"):
+            ll.publish(session)
+        git = ll.git
+        branch = git(self.bare, "branch", "--format=%(refname)", "--list", "learn/*")
+        git(self.peer, "fetch", "origin", branch)
+        # Identical files and title with personal commit metadata must still be rejected.
+        forged = git(self.peer, "commit-tree", "FETCH_HEAD^{tree}", "-p", "main", "-m", ll.TITLE)
+        git(self.peer, "push", "--force", "origin", forged + ":" + branch)
+        with self.assertRaisesRegex(ValueError, "metadata"):
+            ll.publish(session)
+        self.assertFalse(self.prs)
 
 
 if __name__ == "__main__":

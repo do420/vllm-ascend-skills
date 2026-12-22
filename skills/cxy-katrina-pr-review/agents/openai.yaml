@@ -1,4 +1,4 @@
 interface:
   display_name: "CXY-Katrina PR Review"
   short_description: "Review MiniMax sparse index formats, FA3 dispatch and MX fusion"
-  default_prompt: "Use $cxy-katrina-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $cxy-katrina-pr-review to review the entire current diff. Check MiniMax sparse index formats, FA3 dispatch and MX fusion where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Bybbbb11 PR Review"
   short_description: "Review TileLang launch selection, split-core write ownership…"
-  default_prompt: "Use $bybbbb11-pr-review to review the current Ascend diff. Trace the real caller and draft concise line comments for supported findings."
+  default_prompt: "Use $bybbbb11-pr-review to review the entire current diff. Check TileLang launch selection, split-core write ownership and specialization where relevant. Trace a failing input and a valid control. Draft technical findings only. Keep identities private."

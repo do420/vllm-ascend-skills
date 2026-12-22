@@ -2,8 +2,8 @@
 
 Use a matching trigger. Reconstruct the current flow before raising it.
 
-### Ascend PR 26638 · `discussion_r4956913260`
+### Worked case 1
 
 **Check** — When a release branch enters the image build choices, check the scheduled build-and-push workflow alongside manual dispatch.
 
-**Example and outcome** — zhangxinyuehfad found that adding the release branch to manual image choices left the scheduled build out of sync. The merged change adds the same release candidate across three workflow files. Trace both triggers to the image the runner actually consumes.
+**Example and outcome** — The review found that adding the release branch to manual image choices left the scheduled build out of sync. The merged change adds the same release candidate across three workflow files. Trace both triggers to the image the runner actually consumes.
