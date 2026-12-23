@@ -37,6 +37,39 @@ class ReviewPlan(unittest.TestCase):
         self.assertNotIn("precedents", result)
         self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(result), ROSTER))
 
+    def test_requested_reviewers_only_cover_unowned_paths(self):
+        owner, author, reviewer = list(ROSTER)[:3]
+        tag = chr(64)
+        policy = list(ROUTE["rules"](
+            f"/owned {tag}{owner}\n/sole {tag}{author}\n# SKIP(owner): /tests\n"
+        ))
+        paths = ["owned/a.py", "unowned/a.py", "unowned/b.py", "tests/a.py", "sole/a.py"]
+        router = dict(ROUTE, deferred=lambda: {ROSTER[reviewer]["id"]})
+        with patch.object(subprocess, "run") as run:
+            run.return_value.stdout = json.dumps([
+                {"users": [{"login": reviewer.upper()}]},
+                {"users": [{"login": reviewer}, {"login": author}, {"login": "unmapped"}]},
+            ])
+            plan = PLAN["route"](paths, policy, author, router, ROSTER,
+                                 lambda: PLAN["requested_reviewers"]("22", ROSTER))
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(plan["reviewer_source"], "github")
+        self.assertEqual(plan["jobs"], {ROSTER[owner]["id"]: [0], ROSTER[reviewer]["id"]: [1, 2]})
+        self.assertEqual(plan["fallback"], [3, 4])
+        self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(plan), ROSTER))
+
+    def test_default_reviewers_used_only_on_lookup_failure(self):
+        with patch.object(subprocess, "run") as run:
+            run.return_value.stdout = '[{"users":[]}]'
+            self.assertEqual(PLAN["requested_reviewers"]("22", ROSTER), (set(), "github"))
+            run.side_effect = subprocess.CalledProcessError(1, "gh")
+            plan = PLAN["route"](["unowned/a.py"], [], "example", ROUTE, ROSTER,
+                                 lambda: PLAN["requested_reviewers"]("22", ROSTER))
+        self.assertEqual(plan["reviewer_source"], "defaults")
+        self.assertEqual(plan["jobs"], {key: [0] for key in PLAN["DEFAULT_REVIEWER_IDS"]})
+        self.assertEqual(len(plan["jobs"]), 6)
+        self.assertEqual(plan["fallback"], [])
+
     def test_deferred_coverage_and_promotion(self):
         keys = json.loads((SKILLS / "ascend-model-adapt/references/deferred.json").read_text())
         self.assertEqual(len(set(keys)), 12)

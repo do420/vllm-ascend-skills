@@ -70,9 +70,30 @@ def precedents(jobs, files):
     ]
 
 
-def route(paths, policy, author, router, roster):
+DEFAULT_REVIEWER_IDS = {
+    "f515e64ce948bb4c", "cac8aa4cf69b86de", "a2923ca06272a856",
+    "596260f8f066a38c", "8bf3ce5d8e260637", "b2d620c794868403",
+}
+
+
+def requested_reviewers(number, roster):
+    try:
+        result = subprocess.run(
+            ["gh", "api", "--hostname", "github.com", "--paginate", "--slurp",
+             f"repos/{PROJECT}/pulls/{number}/requested_reviewers?per_page=100"],
+            capture_output=True, check=True, timeout=30,
+        )
+        pages = json.loads(result.stdout)
+        return {user["login"].lower() for page in pages for user in page["users"]}, "github"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+        return {login for login, role in roster.items() if role["id"] in DEFAULT_REVIEWER_IDS}, "defaults"
+
+
+def route(paths, policy, author, router, roster, load_reviewers=None):
     names = set(roster) | {author} | {u[1:].lower() for _, _, users in policy for u in users}
     files, jobs, fallback = [], {}, []
+    reviewer_jobs = {}
+    reviewers = source = None
     excluded = private = 0
     for path in paths:
         if not in_scope(path):
@@ -83,8 +104,14 @@ def route(paths, policy, author, router, roster):
             continue
         index = len(files)
         files.append(path)
-        users, _ = router["resolve"](path, policy)
+        users, skipped = router["resolve"](path, policy)
+        selected_jobs = jobs
         eligible = {u[1:].lower() for u in users} - {author}
+        if not users and not skipped and load_reviewers is not None:
+            if reviewers is None:
+                reviewers, source = load_reviewers()
+            eligible = (reviewers & roster.keys()) - {author}
+            selected_jobs = reviewer_jobs
         missing = not eligible
         for login in sorted(eligible):
             role = roster.get(login, {})
@@ -92,14 +119,18 @@ def route(paths, policy, author, router, roster):
                     or not (SKILLS / role["name"] / "SKILL.md").is_file()):
                 missing = True
                 continue
-            jobs.setdefault(role["id"], []).append(index)
+            selected_jobs.setdefault(role["id"], []).append(index)
         if missing:
             fallback.append(index)
     # Preserve joint guidance even when the coordinator covers one side.
-    hints = precedents(jobs, files)
+    hints = precedents(jobs | reviewer_jobs, files)
     for key in router["deferred"]():
         fallback.extend(jobs.pop(key, []))
+    for key, indices in reviewer_jobs.items():
+        jobs[key] = sorted(jobs.get(key, []) + indices)
     plan = dict(files=files, jobs=jobs, fallback=sorted(set(fallback)), excluded=excluded, private=private)
+    if source is not None:
+        plan["reviewer_source"] = source
     if hints:
         if router["PRIVATE"]["contains_identity"](" ".join(hints), names):
             raise ValueError
@@ -148,7 +179,7 @@ def main():
         fork = git(root, "merge-base", base, head).strip()
     policy = list(router["rules"](git(root, "show", base + ":.github/CODEOWNERS")))
     paths = router["paths"](root, base, head)
-    plan = route(paths, policy, author, router, roster)
+    plan = route(paths, policy, author, router, roster, lambda: requested_reviewers(number, roster))
     print(json.dumps(dict(base=base, head=head, fork=fork, **plan), separators=(",", ":")))
 
 

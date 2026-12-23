@@ -15,7 +15,7 @@ From the Ascend checkout root set `PLAN` to this skill’s `scripts/plan.py` and
 python3 "$PLAN" "$PR"
 ```
 
-The plan pins the target `base`, merge base `fork` and PR `head`. File indices are zero-based. Each `jobs` entry maps one private role to all its files. Review every `fallback` file yourself, including unowned tests and files shared with active jobs. Trace the changed behavior and a nearby control once per file. The planner withholds roles awaiting evidence. Never add jobs from raw ownership or load extra profiles to replace them. Note any `private` paths withheld from the plan as a coverage gap. If only excluded files changed, stop. Reuse a completed review of the same base and head in this conversation unless asked to repeat it.
+The plan pins the target `base`, merge base `fork` and PR `head`. File indices are zero-based. Each `jobs` entry maps one private role to all its files. Review every `fallback` file yourself, including unowned tests and files shared with active jobs. Trace the changed behavior and a nearby control once per file. The planner withholds automatic CODEOWNERS assignments for roles awaiting evidence. For paths with no matching owner, it uses installed profiles for the PR's requested reviewers. If GitHub reviewer lookup fails, it uses the configured default profiles. An empty reviewer list or an explicit CODEOWNERS skip leaves the path with the coordinator. Use the jobs from the plan. Note any `private` paths withheld from the plan as a coverage gap. If only excluded files changed, stop. Reuse a completed review in this conversation only when the base, head and job assignments still match and the user has not asked to repeat it.
 
 ## Delegate in parallel
 
@@ -38,7 +38,13 @@ Keep any plan `precedents` private to the coordinator. Consult them only when th
 
 Run `python3 "$PLAN" "$PR" --check "$BASE" "$HEAD"` before reporting and again before editing. If stale, discard superseded findings, refresh affected reviews and obtain a fresh decision.
 
-Show one short private chat report with the pinned revision and a **Simulated specialist reviews** table. State that the verdicts are Codex subagent assessments of the assigned scope and carry no GitHub review status.
+Lead the private chat report with **Overall simulated verdict: Approved**, **Overall simulated verdict: Changes requested**, or **Overall simulated verdict: Commented**, followed by the pinned revision and a short reason. The coordinator owns this verdict. Base it on verified findings and the scope actually covered.
+
+- **Changes requested** when a verified regression or violated requirement needs a fix.
+- **Commented** when there is no verified blocker but a material coverage gap or unresolved decision prevents approval.
+- **Approved** when the in-scope review is complete and no changes are required. Optional suggestions and omitted tests do not by themselves prevent approval. State what static review established and what runtime behavior remains unverified.
+
+When the plan has zero specialist jobs, give the overall verdict and name the coordinator as the sole reviewer. When jobs exist, show a **Simulated specialist reviews** table. If the plan includes `reviewer_source`, say whether routing used GitHub review requests or the configured defaults. State that all verdicts are private Codex assessments and carry no GitHub review status.
 
 | Specialist profile (GitHub handle) | Skill | Reviewed scope | Simulated verdict | Result |
 | --- | --- | --- | --- | --- |
