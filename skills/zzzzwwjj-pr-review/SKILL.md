@@ -19,6 +19,14 @@ Read the full merge-base diff through the latest head, including deletions, rena
 
 Before deciding, read `../learn-lessons/references/updates/58adb5d5fa3a1737.md` relative to this skill if present. Apply only checks whose triggers hold. Current code and policy take priority.
 
+## Evaluate the proposed change
+
+1. Identify the supported input or workload that benefits and the observable behavior it needs. Check whether the current path or a supported upstream extension point already provides it.
+2. Trace the smallest existing implementation that could meet the need. For a new public switch, check typed configuration and explicit override behavior before creating another control. For a new optimization path, compare it with the current operator on the workload it claims to improve.
+3. If the plugin needs a temporary branch, identify the upstream or operator dependency, keep the workaround at its owning boundary, and look for an adjacent explanation with a tracking reference and a removal condition.
+
+For a shared dispatch or validation change, trace the selected device and one other affected supported profile. Check the pinned platform and device adapters to establish which profiles can reach the changed code.
+
 ## Priorities for matching changes
 
 Start with the most repeated applicable concern. Counts are minimums. Count a topic only once per distinct PR. A reachable correctness failure always outranks a recurring cleanup.
