@@ -39,6 +39,18 @@ def snapshot(pr):
     return number, base, head, data["user"]["login"].lower()
 
 
+def base_codeowners(base):
+    try:
+        result = subprocess.run(
+            ["gh", "api", "--hostname", "github.com", "-H", "Accept: application/vnd.github.raw+json",
+             f"repos/{PROJECT}/contents/.github/CODEOWNERS?ref={base}"],
+            capture_output=True, check=True, timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        sys.exit("Review unavailable. Could not read CODEOWNERS from the pinned GitHub base.")
+    return result.stdout.decode("utf-8-sig")
+
+
 def learned_decisions(jobs, files, skills=SKILLS):
     updates = skills / "learn-lessons/references/updates"
     stems = {Path(path).stem.lower() for path in files}
@@ -76,7 +88,7 @@ DEFAULT_REVIEWER_IDS = {
 }
 
 
-def requested_reviewers(number, roster):
+def requested_reviewers(number):
     try:
         result = subprocess.run(
             ["gh", "api", "--hostname", "github.com", "--paginate", "--slurp",
@@ -84,17 +96,22 @@ def requested_reviewers(number, roster):
             capture_output=True, check=True, timeout=30,
         )
         pages = json.loads(result.stdout)
-        return {user["login"].lower() for page in pages for user in page["users"]}, "github"
+        return {user["login"].lower() for page in pages for user in page["users"]}
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
-        return {login for login, role in roster.items() if role["id"] in DEFAULT_REVIEWER_IDS}, "defaults"
+        return set()
 
 
 def route(paths, policy, author, router, roster, load_reviewers=None):
     names = set(roster) | {author} | {u[1:].lower() for _, _, users in policy for u in users}
-    files, jobs, fallback = [], {}, []
-    reviewer_jobs = {}
-    reviewers = source = None
+    profiles = {
+        login: role["id"] for login, role in roster.items()
+        if role.get("name") == login + "-pr-review"
+        and re.fullmatch("[a-f0-9]{16}", role.get("id", ""))
+        and (SKILLS / role["name"] / "SKILL.md").is_file()
+    }
+    files, jobs, unassigned = [], {}, []
     excluded = private = 0
+    supplemental = source = None
     for path in paths:
         if not in_scope(path):
             excluded += 1
@@ -104,33 +121,24 @@ def route(paths, policy, author, router, roster, load_reviewers=None):
             continue
         index = len(files)
         files.append(path)
-        users, skipped = router["resolve"](path, policy)
-        selected_jobs = jobs
-        eligible = {u[1:].lower() for u in users} - {author}
-        if not users and not skipped and load_reviewers is not None:
-            if reviewers is None:
-                reviewers, source = load_reviewers()
-            eligible = (reviewers & roster.keys()) - {author}
-            selected_jobs = reviewer_jobs
-        missing = not eligible
-        for login in sorted(eligible):
-            role = roster.get(login, {})
-            if (role.get("name") != login + "-pr-review" or not re.fullmatch("[a-f0-9]{16}", role.get("id", ""))
-                    or not (SKILLS / role["name"] / "SKILL.md").is_file()):
-                missing = True
-                continue
-            selected_jobs.setdefault(role["id"], []).append(index)
-        if missing:
-            fallback.append(index)
-    # Preserve joint guidance even when the coordinator covers one side.
-    hints = precedents(jobs | reviewer_jobs, files)
-    for key in router["deferred"]():
-        fallback.extend(jobs.pop(key, []))
-    for key, indices in reviewer_jobs.items():
-        jobs[key] = sorted(jobs.get(key, []) + indices)
-    plan = dict(files=files, jobs=jobs, fallback=sorted(set(fallback)), excluded=excluded, private=private)
+        users, _ = router["resolve"](path, policy)
+        roles = {profiles[u[1:].lower()] for u in users if u[1:].lower() in profiles}
+        if not roles:
+            if supplemental is None:
+                requested = load_reviewers() if load_reviewers else set()
+                supplemental = {profiles[login] for login in requested & profiles.keys()}
+                source = "github" if supplemental else "defaults"
+                if not supplemental:
+                    supplemental = DEFAULT_REVIEWER_IDS & set(profiles.values())
+            roles = supplemental
+        if not roles:
+            unassigned.append(index)
+        for key in sorted(roles):
+            jobs.setdefault(key, []).append(index)
+    plan = dict(files=files, jobs=jobs, unassigned=unassigned, excluded=excluded, private=private)
     if source is not None:
         plan["reviewer_source"] = source
+    hints = precedents(jobs, files)
     if hints:
         if router["PRIVATE"]["contains_identity"](" ".join(hints), names):
             raise ValueError
@@ -177,9 +185,9 @@ def main():
         git(root, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
             f"https://github.com/{PROJECT}.git", base, f"refs/pull/{number}/head")
         fork = git(root, "merge-base", base, head).strip()
-    policy = list(router["rules"](git(root, "show", base + ":.github/CODEOWNERS")))
+    policy = list(router["rules"](base_codeowners(base)))
     paths = router["paths"](root, base, head)
-    plan = route(paths, policy, author, router, roster, lambda: requested_reviewers(number, roster))
+    plan = route(paths, policy, author, router, roster, lambda: requested_reviewers(number))
     print(json.dumps(dict(base=base, head=head, fork=fork, **plan), separators=(",", ":")))
 
 

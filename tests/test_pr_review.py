@@ -7,7 +7,6 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
-import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -29,77 +28,63 @@ class ReviewPlan(unittest.TestCase):
         paths = ["src/a.py", "src/sub/b.py", "other/a.c", "sole/model.py", "tests/t.py",
                  f"src/{first}.py", "src/info.md", "docs/conf.py", "release_notes/fragments/a.yaml",
                  ".github/workflows/lint.yaml"]
-        result = PLAN["route"](paths, policy, author, ROUTE, ROSTER)
+        result = PLAN["route"](paths, policy, author, ROUTE, ROSTER, lambda: {second})
         self.assertEqual(result["files"], paths[:5])
-        self.assertEqual(result["jobs"], {ROSTER[first]["id"]: [0, 1], ROSTER[second]["id"]: [1]})
-        self.assertEqual(result["fallback"], [2, 3, 4])
+        self.assertEqual(result["jobs"], {
+            ROSTER[author]["id"]: [0, 1, 3], ROSTER[first]["id"]: [0, 1],
+            ROSTER[second]["id"]: [1, 2, 4],
+        })
+        self.assertEqual(result["unassigned"], [])
         self.assertEqual((result["excluded"], result["private"]), (4, 1))
         self.assertNotIn("precedents", result)
         self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(result), ROSTER))
 
-    def test_requested_reviewers_only_cover_unowned_paths(self):
+    def test_requested_reviewers_cover_paths_without_installed_owner(self):
         owner, author, reviewer = list(ROSTER)[:3]
         tag = chr(64)
         policy = list(ROUTE["rules"](
             f"/owned {tag}{owner}\n/sole {tag}{author}\n# SKIP(owner): /tests\n"
         ))
         paths = ["owned/a.py", "unowned/a.py", "unowned/b.py", "tests/a.py", "sole/a.py"]
-        router = dict(ROUTE, deferred=lambda: {ROSTER[reviewer]["id"]})
         with patch.object(subprocess, "run") as run:
             run.return_value.stdout = json.dumps([
                 {"users": [{"login": reviewer.upper()}]},
-                {"users": [{"login": reviewer}, {"login": author}, {"login": "unmapped"}]},
+                {"users": [{"login": reviewer}, {"login": "unmapped"}]},
             ])
-            plan = PLAN["route"](paths, policy, author, router, ROSTER,
-                                 lambda: PLAN["requested_reviewers"]("22", ROSTER))
+            plan = PLAN["route"](paths, policy, author, ROUTE, ROSTER,
+                                 lambda: PLAN["requested_reviewers"]("22"))
         self.assertEqual(run.call_count, 1)
         self.assertEqual(plan["reviewer_source"], "github")
-        self.assertEqual(plan["jobs"], {ROSTER[owner]["id"]: [0], ROSTER[reviewer]["id"]: [1, 2]})
-        self.assertEqual(plan["fallback"], [3, 4])
+        self.assertEqual(plan["jobs"], {
+            ROSTER[owner]["id"]: [0], ROSTER[reviewer]["id"]: [1, 2, 3],
+            ROSTER[author]["id"]: [4],
+        })
+        self.assertEqual(plan["unassigned"], [])
         self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(plan), ROSTER))
 
-    def test_default_reviewers_used_only_on_lookup_failure(self):
+    def test_default_reviewers_used_when_github_has_no_usable_profile(self):
         with patch.object(subprocess, "run") as run:
-            run.return_value.stdout = '[{"users":[]}]'
-            self.assertEqual(PLAN["requested_reviewers"]("22", ROSTER), (set(), "github"))
-            run.side_effect = subprocess.CalledProcessError(1, "gh")
-            plan = PLAN["route"](["unowned/a.py"], [], "example", ROUTE, ROSTER,
-                                 lambda: PLAN["requested_reviewers"]("22", ROSTER))
-        self.assertEqual(plan["reviewer_source"], "defaults")
-        self.assertEqual(plan["jobs"], {key: [0] for key in PLAN["DEFAULT_REVIEWER_IDS"]})
-        self.assertEqual(len(plan["jobs"]), 6)
-        self.assertEqual(plan["fallback"], [])
+            for reply in ['[{"users":[]}]', '[{"users":[{"login":"unmapped"}]}]', None]:
+                with self.subTest(reply=reply):
+                    run.side_effect = subprocess.CalledProcessError(1, "gh") if reply is None else None
+                    run.return_value.stdout = reply
+                    plan = PLAN["route"](["unowned/a.py"], [], "example", ROUTE, ROSTER,
+                                         lambda: PLAN["requested_reviewers"]("22"))
+                    self.assertEqual(plan["reviewer_source"], "defaults")
+                    self.assertEqual(plan["jobs"], {key: [0] for key in PLAN["DEFAULT_REVIEWER_IDS"]})
+                    self.assertEqual(len(plan["jobs"]), 6)
+                    self.assertEqual(plan["unassigned"], [])
 
-    def test_deferred_coverage_and_promotion(self):
-        keys = json.loads((SKILLS / "ascend-model-adapt/references/deferred.json").read_text())
-        self.assertEqual(len(set(keys)), 12)
-        logins = {role["id"]: login for login, role in ROSTER.items()}
-        active = next(key for key in logins if key not in keys)
-        tag = chr(64)
-        policy = list(ROUTE["rules"](
-            "/src " + " ".join(tag + logins[k] for k in keys) + f"\n/src/sub {tag}{logins[active]}"))
-        paths = ["src/a.py", "src/sub/b.py"]
-        with tempfile.TemporaryDirectory() as tmp:
-            skills = Path(tmp)
-            (skills / "ascend-model-adapt").symlink_to(SKILLS / "ascend-model-adapt")
-            folder = skills / "learn-lessons"
-            updates = folder / "references/updates"
-            updates.mkdir(parents=True)
-            (folder / "scripts").symlink_to(SKILLS / "learn-lessons/scripts")
-            ledger = updates / (keys[0] + ".reviews")
-            router = dict(ROUTE, deferred=lambda: ROUTE["deferred"](skills))
-            lines = [f"{i:032x} {i+50:032x}\n" for i in range(10)]
-            for content in ["", "".join(lines[:9]), "".join(lines[:9] + [lines[0]])]:
-                ledger.write_text(content)
-                result = PLAN["route"](paths, policy, "example", router, ROSTER)
-                self.assertEqual(result["jobs"], {active: [1]})
-                self.assertEqual(result["fallback"], [0, 1])
-            ledger.write_text("".join(lines))
-            result = PLAN["route"](paths, policy, "example", router, ROSTER)
-            self.assertEqual(result["jobs"], {active: [1], keys[0]: [0, 1]})
-            self.assertEqual(result["fallback"], [0, 1])
-            single = list(ROUTE["rules"](f"/src {tag}{logins[keys[0]]}"))
-            self.assertEqual(PLAN["route"](paths, single, "example", router, ROSTER)["fallback"], [])
+    def test_deferred_and_author_profiles_still_receive_owned_files(self):
+        deferred = set(json.loads((SKILLS / "ascend-model-adapt/references/deferred.json").read_text()))
+        owner, role = next((login, role) for login, role in ROSTER.items() if role["id"] in deferred)
+        policy = list(ROUTE["rules"](f"/model {chr(64)}{owner}"))
+        with patch.object(subprocess, "run") as run:
+            result = PLAN["route"](["model/a.py"], policy, owner, ROUTE, ROSTER,
+                                   lambda: PLAN["requested_reviewers"]("22"))
+        run.assert_not_called()
+        self.assertEqual(result["jobs"], {role["id"]: [0]})
+        self.assertEqual(result["unassigned"], [])
 
     def test_decisions_are_scoped_and_private(self):
         ids = {role["id"] for role in ROSTER.values()}
@@ -116,7 +101,7 @@ class ReviewPlan(unittest.TestCase):
             self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(tips), ROSTER))
             self.assertFalse(any(role in json.dumps(tips) for role in ids))
 
-    def test_cache_boundary_needs_both_jobs_and_ignores_author(self):
+    def test_cache_boundary_needs_both_jobs_and_includes_author_profile(self):
         case = next(c for c in json.loads(PLAN["DECISIONS"].read_text())
                     if "vllm_ascend/worker/*attn_utils.py" in c["paths"])
         logins = {role["id"]: login for login, role in ROSTER.items()}
@@ -126,13 +111,13 @@ class ReviewPlan(unittest.TestCase):
         paths = ["vllm_ascend/worker/v2/attn_utils.py", "adapter/model.py"]
         plan = PLAN["route"](paths, policy, "example", ROUTE, ROSTER)
         self.assertEqual(plan["precedents"], [case["advice"]])
-        self.assertNotIn("precedents", PLAN["route"](paths, policy, model, ROUTE, ROSTER))
+        self.assertEqual(PLAN["route"](paths, policy, model, ROUTE, ROSTER)["precedents"], [case["advice"]])
 
     def test_group_contract_survives_ownership_change(self):
         path = "vllm_ascend/ops/vocab_parallel_embedding.py"
-        plan = PLAN["route"]([path], [], "example", ROUTE, ROSTER)
+        plan = PLAN["route"]([path], [], "example", ROUTE, {})
         self.assertEqual(plan["jobs"], {})
-        self.assertEqual(plan["fallback"], [0])
+        self.assertEqual(plan["unassigned"], [0])
         self.assertEqual(len(plan["precedents"]), 1)
         self.assertIn("rank 1 of 2", plan["precedents"][0])
         self.assertEqual(PLAN["precedents"]({}, ["tests/ut/ops/test_vocab_parallel_embedding.py"]), [])
@@ -146,6 +131,19 @@ class ReviewPlan(unittest.TestCase):
             self.assertIn(brief.split("## When I would let this through")[1].split("## How I comment")[0], compact)
             self.assertLess(len(compact), len(brief))
             self.assertNotIn("posting protocol", compact)
+
+    def test_codeowners_is_read_from_exact_base_via_github_cli(self):
+        base = "a" * 40
+        with patch.object(subprocess, "run") as run:
+            run.return_value.stdout = b"# base owners\n"
+            self.assertEqual(PLAN["base_codeowners"](base), "# base owners\n")
+            args = run.call_args.args[0]
+            self.assertEqual(args[:2], ["gh", "api"])
+            self.assertIn("Accept: application/vnd.github.raw+json", args)
+            self.assertEqual(args[-1], f"repos/{PLAN['PROJECT']}/contents/.github/CODEOWNERS?ref={base}")
+            run.side_effect = subprocess.CalledProcessError(1, "gh")
+            with self.assertRaisesRegex(SystemExit, "Could not read CODEOWNERS"):
+                PLAN["base_codeowners"](base)
 
     def test_check_fails_closed_on_either_revision(self):
         base, head = "a" * 40, "b" * 40
