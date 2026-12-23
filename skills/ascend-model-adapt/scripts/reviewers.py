@@ -87,8 +87,9 @@ def resolve(path, policy):
     return list(dict.fromkeys(names)), skip
 
 
-def paths(root, base, head):
-    fork = git(root, "merge-base", base, head or "HEAD").strip()
+def paths(root, base, head, *, fork=None):
+    if fork is None:
+        fork = git(root, "merge-base", base, head or "HEAD").strip()
     changed = git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z",
                   fork, *([head] if head else []), "--")
     if not head:

@@ -21,6 +21,10 @@ def check(repo=None):
         assert re.fullmatch("[a-f0-9]{16}", role["id"]) and role["id"] not in ids
         ids.add(role["id"])
     private = runpy.run_path(str(MODEL / "scripts/privacy.py"))
+    planner = runpy.run_path(str(SKILLS / "ascend-pr-review/scripts/plan.py"))
+    overrides = [key for keys in planner["REVIEW_MODELS"].values() for key in keys]
+    assert len(overrides) == len(set(overrides)) and set(overrides) <= ids
+    assert planner["ALWAYS_REVIEW_IDS"] <= planner["REVIEW_MODELS"]["gpt-6.3-astra"]
     learning = runpy.run_path(str(SKILLS / "learn-lessons/scripts/lessons.py"))
     pending = json.loads((MODEL / "references/deferred.json").read_text())
     assert pending == sorted(set(pending)) and set(pending) <= ids

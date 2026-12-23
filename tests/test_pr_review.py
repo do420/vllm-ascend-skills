@@ -19,6 +19,28 @@ PLAN = runpy.run_path(str(SKILLS / "ascend-pr-review/scripts/plan.py"))
 
 
 class ReviewPlan(unittest.TestCase):
+    def test_model_configuration_covers_only_dispatched_profiles(self):
+        expected = {
+            "gpt-6.3-astra": {"58adb5d5fa3a1737", "a2923ca06272a856", "2e73792219342251"},
+            "gpt-6.2-sol": {
+                "2da1ed35a8552a7d", "832a4b9fe9d3c417", "8bf3ce5d8e260637",
+                "e6a27d44d8119919", "596260f8f066a38c", "f515e64ce948bb4c",
+            },
+        }
+        overrides = {key: model for model, keys in expected.items() for key in keys}
+        logins = [login for login, role in ROSTER.items() if role["id"] in overrides]
+        terra = next(login for login in ROSTER if login not in logins and ROSTER[login]["id"] not in ROUTE["deferred"]())
+        deferred = "2e73792219342251"
+        policy = list(ROUTE["rules"]("/src " + " ".join(chr(64) + login for login in [*logins, terra])))
+        plan = PLAN["route"](["src/a.py", "src/b.py"], policy, "example",
+                             dict(ROUTE, deferred=lambda: {deferred}), ROSTER)
+        self.assertEqual(plan["agent_defaults"], {"model": "gpt-6.1-terra", "reasoning_effort": "medium"})
+        self.assertEqual(plan["model_overrides"], {key: model for key, model in overrides.items() if key != deferred})
+        self.assertEqual(plan["jobs"][ROSTER[terra]["id"]], [0, 1])
+        self.assertNotIn(deferred, plan["jobs"])
+        self.assertEqual(plan["coordinator"], [0, 1])
+        self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(plan), ROSTER))
+
     def test_grouping_scope_and_privacy(self):
         author, first, second = list(ROSTER)[:3]
         tag = chr(64)
@@ -29,52 +51,36 @@ class ReviewPlan(unittest.TestCase):
         paths = ["src/a.py", "src/sub/b.py", "other/a.c", "sole/model.py", "tests/t.py",
                  f"src/{first}.py", "src/info.md", "docs/conf.py", "release_notes/fragments/a.yaml",
                  ".github/workflows/lint.yaml"]
-        result = PLAN["route"](paths, policy, author, ROUTE, ROSTER, lambda: {second})
+        result = PLAN["route"](paths, policy, author, ROUTE, ROSTER)
         self.assertEqual(result["files"], paths[:5])
         self.assertEqual(result["jobs"], {
             ROSTER[author]["id"]: [0, 1, 3], ROSTER[first]["id"]: [0, 1],
-            ROSTER[second]["id"]: [1, 2, 4],
+            ROSTER[second]["id"]: [1],
+            **{key: list(range(5)) for key in PLAN["ALWAYS_REVIEW_IDS"]},
         })
         self.assertEqual(result["unassigned"], [])
         self.assertEqual((result["excluded"], result["private"]), (4, 1))
         self.assertNotIn("precedents", result)
         self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(result), ROSTER))
 
-    def test_requested_reviewers_cover_paths_without_installed_owner(self):
-        owner, author, reviewer = list(ROSTER)[:3]
+    def test_fixed_profiles_cover_every_file_once_including_owned_paths(self):
+        fixed = {"58adb5d5fa3a1737", "a2923ca06272a856"}
+        fixed_logins = [login for login, role in ROSTER.items() if role["id"] in fixed]
+        self.assertEqual(fixed, PLAN["ALWAYS_REVIEW_IDS"])
+        owner = next(login for login in ROSTER if ROSTER[login]["id"] not in fixed | ROUTE["deferred"]())
         tag = chr(64)
         policy = list(ROUTE["rules"](
-            f"/owned {tag}{owner}\n/sole {tag}{author}\n# SKIP(owner): /tests\n"
+            f"/owned {tag}{owner} {tag}{fixed_logins[0]}\n# SKIP(owner): /tests"
         ))
-        paths = ["owned/a.py", "unowned/a.py", "unowned/b.py", "tests/a.py", "sole/a.py"]
+        paths = ["owned/a.py", "unowned/b.py", "tests/c.py", "docs/excluded.py"]
         with patch.object(subprocess, "run") as run:
-            run.return_value.stdout = json.dumps([
-                {"users": [{"login": reviewer.upper()}]},
-                {"users": [{"login": reviewer}, {"login": "unmapped"}]},
-            ])
-            plan = PLAN["route"](paths, policy, author, ROUTE, ROSTER,
-                                 lambda: PLAN["requested_reviewers"]("22"))
-        self.assertEqual(run.call_count, 1)
-        self.assertEqual(plan["reviewer_source"], "github")
-        self.assertEqual(plan["jobs"], {
-            ROSTER[owner]["id"]: [0], ROSTER[reviewer]["id"]: [1, 2, 3],
-            ROSTER[author]["id"]: [4],
-        })
+            plan = PLAN["route"](paths, policy, fixed_logins[0], ROUTE, ROSTER)
+            run.assert_not_called()
+        self.assertEqual(plan["jobs"], {ROSTER[owner]["id"]: [0], **{key: [0, 1, 2] for key in fixed}})
+        self.assertEqual(plan["model_overrides"], {key: "gpt-6.3-astra" for key in fixed})
         self.assertEqual(plan["unassigned"], [])
-        self.assertFalse(ROUTE["PRIVATE"]["contains_identity"](json.dumps(plan), ROSTER))
-
-    def test_default_reviewers_used_when_github_has_no_usable_profile(self):
-        with patch.object(subprocess, "run") as run:
-            for reply in ['[{"users":[]}]', '[{"users":[{"login":"unmapped"}]}]', None]:
-                with self.subTest(reply=reply):
-                    run.side_effect = subprocess.CalledProcessError(1, "gh") if reply is None else None
-                    run.return_value.stdout = reply
-                    plan = PLAN["route"](["unowned/a.py"], [], "example", ROUTE, ROSTER,
-                                         lambda: PLAN["requested_reviewers"]("22"))
-                    self.assertEqual(plan["reviewer_source"], "defaults")
-                    self.assertEqual(plan["jobs"], {key: [0] for key in PLAN["DEFAULT_REVIEWER_IDS"]})
-                    self.assertEqual(len(plan["jobs"]), 6)
-                    self.assertEqual(plan["unassigned"], [])
+        self.assertEqual(plan["excluded"], 1)
+        self.assertNotIn("missing_required", plan)
 
     def test_deferred_role_reaches_coordinator_until_tenth_review(self):
         deferred = ROUTE["deferred"]()
@@ -96,14 +102,13 @@ class ReviewPlan(unittest.TestCase):
             for count in (0, 9, 10):
                 with self.subTest(count=count):
                     ledger.write_text("".join(lines[:count]))
-                    plan = PLAN["route"](paths, policy, owner, router, ROSTER, lambda: {owner})
-                    jobs = {other["id"]: [1]}
+                    plan = PLAN["route"](paths, policy, owner, router, ROSTER)
+                    jobs = {other["id"]: [1], **{k: [0, 1, 2] for k in PLAN["ALWAYS_REVIEW_IDS"]}}
                     if count == 10:
-                        jobs[role["id"]] = [0, 1, 2]
+                        jobs[role["id"]] = [0, 1]
                     self.assertEqual(plan["jobs"], jobs)
-                    self.assertEqual(plan["coordinator"], [] if count == 10 else [0, 1, 2])
+                    self.assertEqual(plan["coordinator"], [] if count == 10 else [0, 1])
                     self.assertEqual(plan["unassigned"], [])
-                    self.assertEqual(plan["reviewer_source"], "github")
 
     def test_decisions_are_scoped_and_private(self):
         ids = {role["id"] for role in ROSTER.values()}
@@ -137,6 +142,7 @@ class ReviewPlan(unittest.TestCase):
         plan = PLAN["route"]([path], [], "example", ROUTE, {})
         self.assertEqual(plan["jobs"], {})
         self.assertEqual(plan["unassigned"], [0])
+        self.assertEqual(plan["missing_required"], 2)
         self.assertEqual(len(plan["precedents"]), 1)
         self.assertIn("rank 1 of 2", plan["precedents"][0])
         self.assertEqual(PLAN["precedents"]({}, ["tests/ut/ops/test_vocab_parallel_embedding.py"]), [])
@@ -163,6 +169,23 @@ class ReviewPlan(unittest.TestCase):
             run.side_effect = subprocess.CalledProcessError(1, "gh")
             with self.assertRaisesRegex(SystemExit, "Could not read CODEOWNERS"):
                 PLAN["base_codeowners"](base)
+
+    def test_codeowners_prefers_exact_local_blob_and_falls_back(self):
+        base = "a" * 40
+        with patch.object(subprocess, "run") as run:
+            def local(ref):
+                self.assertEqual(ref, base + ":.github/CODEOWNERS")
+                return "\ufeff# local owners\n"
+
+            self.assertEqual(PLAN["base_codeowners"](base, local), "# local owners\n")
+            run.assert_not_called()
+
+            def missing(_):
+                raise subprocess.CalledProcessError(128, "git")
+
+            run.return_value.stdout = b"# fetched owners\n"
+            self.assertEqual(PLAN["base_codeowners"](base, missing), "# fetched owners\n")
+            self.assertTrue(run.call_args.args[0][-1].endswith("?ref=" + base))
 
     def test_check_fails_closed_on_either_revision(self):
         base, head = "a" * 40, "b" * 40

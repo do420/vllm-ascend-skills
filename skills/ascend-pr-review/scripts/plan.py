@@ -39,7 +39,12 @@ def snapshot(pr):
     return number, base, head, data["user"]["login"].lower()
 
 
-def base_codeowners(base):
+def base_codeowners(base, read_local=None):
+    if read_local is not None:
+        try:
+            return read_local(base + ":.github/CODEOWNERS").removeprefix("\ufeff")
+        except subprocess.CalledProcessError:
+            pass  # A partial clone can lack the blob at this exact commit.
     try:
         result = subprocess.run(
             ["gh", "api", "--hostname", "github.com", "-H", "Accept: application/vnd.github.raw+json",
@@ -82,26 +87,17 @@ def precedents(jobs, files):
     ]
 
 
-DEFAULT_REVIEWER_IDS = {
-    "f515e64ce948bb4c", "cac8aa4cf69b86de", "a2923ca06272a856",
-    "596260f8f066a38c", "8bf3ce5d8e260637", "b2d620c794868403",
+ALWAYS_REVIEW_IDS = {"58adb5d5fa3a1737", "a2923ca06272a856"}
+REVIEW_MODELS = {
+    "gpt-6.3-astra": {"58adb5d5fa3a1737", "a2923ca06272a856", "2e73792219342251"},
+    "gpt-6.2-sol": {
+        "2da1ed35a8552a7d", "832a4b9fe9d3c417", "8bf3ce5d8e260637",
+        "e6a27d44d8119919", "596260f8f066a38c", "f515e64ce948bb4c",
+    },
 }
 
 
-def requested_reviewers(number):
-    try:
-        result = subprocess.run(
-            ["gh", "api", "--hostname", "github.com", "--paginate", "--slurp",
-             f"repos/{PROJECT}/pulls/{number}/requested_reviewers?per_page=100"],
-            capture_output=True, check=True, timeout=30,
-        )
-        pages = json.loads(result.stdout)
-        return {user["login"].lower() for page in pages for user in page["users"]}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
-        return set()
-
-
-def route(paths, policy, author, router, roster, load_reviewers=None):
+def route(paths, policy, author, router, roster):
     names = set(roster) | {author} | {u[1:].lower() for _, _, users in policy for u in users}
     profiles = {
         login: role["id"] for login, role in roster.items()
@@ -111,7 +107,7 @@ def route(paths, policy, author, router, roster, load_reviewers=None):
     }
     files, jobs, unassigned = [], {}, []
     excluded = private = 0
-    supplemental = source = None
+    always = ALWAYS_REVIEW_IDS & set(profiles.values())
     for path in paths:
         if not in_scope(path):
             excluded += 1
@@ -122,15 +118,7 @@ def route(paths, policy, author, router, roster, load_reviewers=None):
         index = len(files)
         files.append(path)
         users, _ = router["resolve"](path, policy)
-        roles = {profiles[u[1:].lower()] for u in users if u[1:].lower() in profiles}
-        if not roles:
-            if supplemental is None:
-                requested = load_reviewers() if load_reviewers else set()
-                supplemental = {profiles[login] for login in requested & profiles.keys()}
-                source = "github" if supplemental else "defaults"
-                if not supplemental:
-                    supplemental = DEFAULT_REVIEWER_IDS & set(profiles.values())
-            roles = supplemental
+        roles = always | {profiles[u[1:].lower()] for u in users if u[1:].lower() in profiles}
         if not roles:
             unassigned.append(index)
         for key in sorted(roles):
@@ -138,12 +126,18 @@ def route(paths, policy, author, router, roster, load_reviewers=None):
     # Keep conflict guidance for assignments the coordinator will cover.
     hints = precedents(jobs, files)
     coordinator = set()
-    for key in router["deferred"]():
+    for key in router["deferred"]() - always:
         coordinator.update(jobs.pop(key, ()))
     plan = dict(files=files, jobs=jobs, coordinator=sorted(coordinator), unassigned=unassigned,
                 excluded=excluded, private=private)
-    if source is not None:
-        plan["reviewer_source"] = source
+    if jobs:
+        plan["agent_defaults"] = {"model": "gpt-6.1-terra", "reasoning_effort": "medium"}
+        overrides = {key: model for model, keys in REVIEW_MODELS.items()
+                     for key in sorted(keys & jobs.keys())}
+        if overrides:
+            plan["model_overrides"] = overrides
+    if files and ALWAYS_REVIEW_IDS - always:
+        plan["missing_required"] = len(ALWAYS_REVIEW_IDS - always)
     if hints:
         if router["PRIVATE"]["contains_identity"](" ".join(hints), names):
             raise ValueError
@@ -190,9 +184,9 @@ def main():
         git(root, "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
             f"https://github.com/{PROJECT}.git", base, f"refs/pull/{number}/head")
         fork = git(root, "merge-base", base, head).strip()
-    policy = list(router["rules"](base_codeowners(base)))
-    paths = router["paths"](root, base, head)
-    plan = route(paths, policy, author, router, roster, lambda: requested_reviewers(number))
+    policy = list(router["rules"](base_codeowners(base, lambda ref: git(root, "show", ref))))
+    paths = router["paths"](root, base, head, fork=fork)
+    plan = route(paths, policy, author, router, roster)
     print(json.dumps(dict(base=base, head=head, fork=fork, **plan), separators=(",", ":")))
 
 
