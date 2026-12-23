@@ -135,10 +135,15 @@ def route(paths, policy, author, router, roster, load_reviewers=None):
             unassigned.append(index)
         for key in sorted(roles):
             jobs.setdefault(key, []).append(index)
-    plan = dict(files=files, jobs=jobs, unassigned=unassigned, excluded=excluded, private=private)
+    # Keep conflict guidance for assignments the coordinator will cover.
+    hints = precedents(jobs, files)
+    coordinator = set()
+    for key in router["deferred"]():
+        coordinator.update(jobs.pop(key, ()))
+    plan = dict(files=files, jobs=jobs, coordinator=sorted(coordinator), unassigned=unassigned,
+                excluded=excluded, private=private)
     if source is not None:
         plan["reviewer_source"] = source
-    hints = precedents(jobs, files)
     if hints:
         if router["PRIVATE"]["contains_identity"](" ".join(hints), names):
             raise ValueError

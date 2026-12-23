@@ -7,6 +7,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -75,16 +76,34 @@ class ReviewPlan(unittest.TestCase):
                     self.assertEqual(len(plan["jobs"]), 6)
                     self.assertEqual(plan["unassigned"], [])
 
-    def test_deferred_and_author_profiles_still_receive_owned_files(self):
-        deferred = set(json.loads((SKILLS / "ascend-model-adapt/references/deferred.json").read_text()))
+    def test_deferred_role_reaches_coordinator_until_tenth_review(self):
+        deferred = ROUTE["deferred"]()
         owner, role = next((login, role) for login, role in ROSTER.items() if role["id"] in deferred)
-        policy = list(ROUTE["rules"](f"/model {chr(64)}{owner}"))
-        with patch.object(subprocess, "run") as run:
-            result = PLAN["route"](["model/a.py"], policy, owner, ROUTE, ROSTER,
-                                   lambda: PLAN["requested_reviewers"]("22"))
-        run.assert_not_called()
-        self.assertEqual(result["jobs"], {role["id"]: [0]})
-        self.assertEqual(result["unassigned"], [])
+        active, other = next((login, role) for login, role in ROSTER.items() if role["id"] not in deferred)
+        tag = chr(64)
+        policy = list(ROUTE["rules"](f"/model {tag}{owner}\n/model/shared {tag}{active}"))
+        paths = ["model/a.py", "model/shared/b.py", "unowned/c.py"]
+        with tempfile.TemporaryDirectory() as directory:
+            skills = Path(directory)
+            (skills / "ascend-model-adapt").symlink_to(SKILLS / "ascend-model-adapt")
+            learner = skills / "learn-lessons"
+            updates = learner / "references/updates"
+            updates.mkdir(parents=True)
+            (learner / "scripts").symlink_to(SKILLS / "learn-lessons/scripts")
+            ledger = updates / (role["id"] + ".reviews")
+            router = dict(ROUTE, deferred=lambda: ROUTE["deferred"](skills))
+            lines = [f"{i:032x} {i+50:032x}\n" for i in range(10)]
+            for count in (0, 9, 10):
+                with self.subTest(count=count):
+                    ledger.write_text("".join(lines[:count]))
+                    plan = PLAN["route"](paths, policy, owner, router, ROSTER, lambda: {owner})
+                    jobs = {other["id"]: [1]}
+                    if count == 10:
+                        jobs[role["id"]] = [0, 1, 2]
+                    self.assertEqual(plan["jobs"], jobs)
+                    self.assertEqual(plan["coordinator"], [] if count == 10 else [0, 1, 2])
+                    self.assertEqual(plan["unassigned"], [])
+                    self.assertEqual(plan["reviewer_source"], "github")
 
     def test_decisions_are_scoped_and_private(self):
         ids = {role["id"] for role in ROSTER.values()}
