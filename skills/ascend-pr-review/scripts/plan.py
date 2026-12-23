@@ -2,12 +2,14 @@
 
 import argparse
 from fnmatch import fnmatchcase
+import hashlib
 import json
 from pathlib import Path
 import re
 import runpy
 import subprocess
 import sys
+import tempfile
 
 PROJECT = "vllm-project/vllm-ascend"
 SKILLS = Path(__file__).resolve().parents[2]
@@ -36,7 +38,24 @@ def snapshot(pr):
     base, head = data["base"]["sha"], data["head"]["sha"]
     if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (base, head)):
         raise ValueError
-    return number, base, head, data["user"]["login"].lower()
+    return number, base, head, data["user"]["login"].lower(), data.get("body") or ""
+
+
+def body_fingerprint(body):
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def save_body(body, names):
+    # Share only the description with the review agents, outside the checkout.
+    text = re.sub(r"https?://[^\s<>]+|@[a-zA-Z0-9_-]+", "[redacted reference]", body)
+    if names:
+        pattern = r"(?<![\w-])(?:" + "|".join(re.escape(name) for name in sorted(names)) + r")(?![\w-])"
+        text = re.sub(pattern, "[redacted account]", text, flags=re.I)
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", prefix="ascend-pr-description-", suffix=".md", delete=False,
+    ) as shared:
+        shared.write(text)
+        return shared.name
 
 
 def base_codeowners(base, read_local=None):
@@ -157,14 +176,20 @@ def main():
     parser.add_argument("pr", nargs="?")
     parser.add_argument("--check", nargs=2, metavar=("BASE", "HEAD"))
     parser.add_argument("--brief", metavar="ROLE")
+    parser.add_argument("--capture-body", action="store_true")
+    parser.add_argument("--body-fingerprint", metavar="SHA256")
     args = parser.parse_args()
-    if args.brief is not None and (args.pr or args.check):
+    if args.brief is not None and (args.pr or args.check or args.capture_body or args.body_fingerprint):
         parser.error("Use --brief separately.")
+    if (args.capture_body and args.check) or (args.body_fingerprint is not None and not args.check):
+        parser.error("Use --capture-body when planning or --body-fingerprint with --check.")
     if args.brief is None:
-        number, base, head, author = snapshot(args.pr or "")
+        number, base, head, author, body = snapshot(args.pr or "")
         if args.check:
             if args.check != [base, head]:
                 sys.exit("PR changed. Refresh the review before continuing.")
+            if args.body_fingerprint is not None and args.body_fingerprint != body_fingerprint(body):
+                sys.exit("PR description changed. Refresh description feedback before continuing.")
             print("Revision current.")
             return
     if not ROUTER.is_file():
@@ -187,6 +212,9 @@ def main():
     policy = list(router["rules"](base_codeowners(base, lambda ref: git(root, "show", ref))))
     paths = router["paths"](root, base, head, fork=fork)
     plan = route(paths, policy, author, router, roster)
+    if args.capture_body and plan["files"]:
+        plan["body_file"] = save_body(body, set(roster) | {author})
+        plan["body_fingerprint"] = body_fingerprint(body)
     print(json.dumps(dict(base=base, head=head, fork=fork, **plan), separators=(",", ":")))
 
 

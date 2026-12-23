@@ -208,5 +208,32 @@ class ReviewPlan(unittest.TestCase):
             run.assert_not_called()
 
 
+    def test_shared_body_redacts_references_and_preserves_metrics(self):
+        body = "## Performance\nReviewerExample " + chr(64) + "example\n950DT, TP2, 12 ms\nhttps://example.invalid/log"
+        path = Path(PLAN["save_body"](body, {"reviewerexample"}))
+        try:
+            captured = path.read_text(encoding="utf-8")
+            self.assertIn("## Performance\n", captured)
+            self.assertIn("950DT, TP2, 12 ms", captured)
+            self.assertNotRegex(captured.lower(), "reviewerexample|https://|" + chr(64) + "example")
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        finally:
+            path.unlink()
+
+    def test_check_rejects_a_description_edit_with_unchanged_code(self):
+        base, head = "a" * 40, "b" * 40
+        body = "950DT latency 12 ms"
+        data = dict(state="open", user=dict(login="example"), base=dict(sha=base), head=dict(sha=head), body=body)
+        digest = PLAN["body_fingerprint"](body)
+        argv = ["plan", "22", "--check", base, head, "--body-fingerprint", digest]
+        with patch.object(subprocess, "run") as run, patch.object(sys, "argv", argv):
+            with contextlib.redirect_stdout(io.StringIO()):
+                run.return_value.stdout = json.dumps(data)
+                PLAN["main"]()
+            run.return_value.stdout = json.dumps(dict(data, body="950DT latency 22 ms"))
+            with self.assertRaisesRegex(SystemExit, "description changed"):
+                PLAN["main"]()
+
+
 if __name__ == "__main__":
     unittest.main()
