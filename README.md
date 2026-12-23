@@ -68,7 +68,7 @@ Twelve roles start with coordinator coverage. Their skills remain available for 
 
 When advice conflicts, the coordinator checks [relevant past decisions](skills/ascend-pr-review/references/decisions.json) against the current diff. It recommends one fix and explains which input decides the issue. Unresolved alternatives require an explicit choice, even if you answer **Yes** to all verified fixes.
 
-Use the [directory](reviewers.md) to select a kernel, cache, quantization or documentation specialist. Invocation IDs preserve the full login in lowercase. These identifiers are for discovery only. Keep them out of generated reviews, proposals and reports.
+Use the [directory](reviewers.md) to select a kernel, cache, quantization or documentation specialist. Invocation IDs preserve the full login in lowercase. The final private Codex report lists each specialist profile and exact skill, reviewed scope, simulated verdict and result. Keep profile attribution out of exportable drafts, proposals and public reports. Simulated verdicts carry no GitHub review status.
 
 The optional [inline review helper](scripts/review.py) accepts a JSON file containing `pr`, full `head` SHA and `comments` with `path`, new-side `line` and `body`. Run `python3 scripts/review.py draft.json` for a read-only preview. It checks the head, changed lines, duplicates, personal references, links and account tags. Review wording for indirect references before submission. Posting requires explicit authorization for that source PR and the separate `--post` switch. The only supported event is COMMENT under the authenticated account. Normal GitHub notifications can follow any actual posting. Never sign as a simulated reviewer.
 
