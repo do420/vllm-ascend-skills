@@ -5,13 +5,13 @@ description: Learn from a merged vLLM Ascend PR, compare local and shared skills
 
 # Learn from a merged Ascend PR
 
-You maintain the review skills. Make the next review catch a real failure sooner and stay quiet on a valid neighboring change. A normal invocation includes submitting the verified improvements in this run. Respect local-only and dry-run requests. Process each merge independently. No actionable change means no publication.
+You maintain the review skills. Make the next review catch a real failure sooner and stay quiet on a valid neighboring change. A normal invocation includes pushing the verified improvements to shared main in this run. Respect local-only and dry-run requests. Process each merge independently. No actionable change means no publication.
 
 ## Keep all communication technical
 
-Never identify a person in a draft, tool output, status report, branch, commit, proposal or comment. Omit names, handles, initials, nicknames, profile titles, quotes, attributions, source links and cross-references. Never tag, assign, request reviewers, sign for anyone, post upstream or merge. Use only the helper below for publication. Never substitute manual Git, a browser or another API to bypass a failed check.
+Never identify a person in a draft, tool output, status report, branch, commit or comment. Omit names, handles, initials, nicknames, profile titles, quotes, attributions, source links and cross-references. Never tag, assign, request reviewers, sign for anyone, post upstream or merge. Use only the helper below for publication. Never substitute manual Git, a browser or another API to bypass a failed check.
 
-The helper uses accounts privately to filter evidence and reject identifying text. It emits counts, revisions, an opaque session token and a proposal number. Keep its private working data local. Never print raw API data, source comments, reviewer mappings, credentials or local paths. GitHub still shows the authenticated actor, repository and any fork. Ordinary subscription notifications remain possible.
+The helper uses accounts privately to filter evidence and reject identifying text. It emits counts, revisions, an opaque session token and the pushed revision. Keep its private working data local. Never print raw API data, source comments, reviewer mappings, credentials or local paths. GitHub still shows the authenticated actor and repository. Ordinary subscription notifications remain possible.
 
 ## Start from shared main
 
@@ -81,12 +81,12 @@ Read every added line for indirect identification, including aliases, distinctiv
 python3 "$SKILL_DIR/scripts/lessons.py" audit "$SESSION"
 ```
 
-A dry run ends here. For a normal invocation with validated improvements, immediately run the next command. For a contributor using an existing writable fork, add `--fork`. No fork is created.
+A dry run ends here. For a normal invocation with validated improvements, immediately run the next command.
 
 ```sh
 python3 "$SKILL_DIR/scripts/lessons.py" publish "$SESSION"
 ```
 
-The helper rechecks the source and shared main, accepts only audited update files, verifies the commit before pushing and opens one proposal with fixed text. It carries unrelated remote changes forward. It always opens a draft to avoid [automatic review requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners). Keep that proposal in draft. If source evidence, a relevant profile or the mapping changes, preserve the draft, prepare again and reconcile the specific rule. Repeat both probes and the audit after edits. For an interrupted submission, retry the same session to check for an existing proposal. Stop on repeated failure and give a neutral reason. Never force-push.
+The helper rechecks the source and shared main, accepts only audited update files, verifies the commit and pushes it directly to shared main using GitHub CLI authentication. It requires write access to shared main and creates no pull request. Unrelated remote changes carry forward. If source evidence, a relevant profile or the mapping changes, preserve the draft, prepare again and reconcile the specific rule. Repeat both probes and the audit after edits. If a push is interrupted, retry the same session to check whether the audited updates landed. Stop on repeated failure and give a neutral reason. Never force-push.
 
-Report the final sync state, technical improvements, aggregate review credits, conflict decisions or reasons for skipping them, other skipped cases, probe outcomes and proposal number or no-op reason. Keep evidence, profile IDs and the session token out of reports. Opaque IDs can be correlated with the public directory. Never describe them as anonymous. Teammates receive merged changes after refreshing the linked checkout or copied installation.
+Report the final sync state, technical improvements, aggregate review credits, conflict decisions or reasons for skipping them, other skipped cases, probe outcomes and the pushed revision or no-op reason. Keep evidence, profile IDs and the session token out of reports. Opaque IDs can be correlated with the public directory. Never describe them as anonymous. Teammates receive pushed changes after refreshing the linked checkout or copied installation.

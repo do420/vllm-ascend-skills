@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import runpy
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -163,24 +164,22 @@ class Collector(unittest.TestCase):
             data = ll.packet(None, None, dict(records=[], files=[{"patch": "示例用户名 change"}]), {}, {})
             self.assertEqual(data["files"][0]["patch"], "[redacted] change")
 
-    def test_wrong_origin_and_fork(self):
+    def test_wrong_origin_and_login(self):
         with patch.object(
             ll,
             "git",
             side_effect=[
-                "/fake",
+                Path("/fake").resolve().as_posix(),
                 "git\x40github.com:do420/vllm-ascend-skills.git",
                 "https://github.com/vllm-project/vllm-ascend.git",
             ],
         ):
             with self.assertRaisesRegex(ValueError, "push URL"):
-                ll.verify_origin(Path("/fake"))
-        with (
-            patch.object(ll, "command", return_value='{"login":"demo"}'),
-            patch.object(ll, "api", return_value={"fork": True, "parent": {"full_name": "someone/else"}}),
-        ):
-            with self.assertRaisesRegex(ValueError, "fork"):
-                ll.destination(True)
+                ll.verify_origin(Path("/fake").resolve())
+        with patch.object(ll, "command", return_value='{"login":"demo"}'):
+            with self.assertRaisesRegex(ValueError, "GitHub login"):
+                ll.push_main(Path("/fake"), "123")
+
 
 
 class GitWorkflow(unittest.TestCase):
@@ -192,11 +191,10 @@ class GitWorkflow(unittest.TestCase):
         self.repo, self.bare, self.peer = root / "src", root / "upstream.git", root / "peer"
         self.path = "skills/r-pr-review"
         self.source = ll.URL + "12#discussion_r7"
-        self.prs = []
         self.fail_once = False
         for key, value in [
             ("verify_origin", lambda _: None),
-            ("api", self.github),
+            ("push_main", self.push_main),
             ("public_names", lambda users: users | {"firstname", "surname"}),
             (
                 "collect",
@@ -231,21 +229,16 @@ class GitWorkflow(unittest.TestCase):
         ll.git(path, "config", "user.name", "local fixture")
         ll.git(path, "config", "user.email", "fixture" + chr(64) + "example.invalid")
 
-    def github(self, path, create=None):
-        self.assertTrue(path.startswith(ll.TARGET + "/pulls"))
-        if not create:
-            return self.prs
+    def push_main(self, repo, commit):
         if self.fail_once:
             self.fail_once = False
             raise ValueError("interrupted")
-        result = dict(create, number=22, html_url="https://example.invalid/proposal", state="open")
-        self.prs.append(result)
-        return result
+        ll.git(repo, "push", "origin", commit + ":refs/heads/main")
 
     def edit(self, session):
         path = session / "draft" / ll.update(KEY)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a") as f:
+        with path.open("a", newline="\n") as f:
             if path.stat().st_size:
                 f.write("\n")
             f.write(example(self.source))
@@ -257,7 +250,7 @@ class GitWorkflow(unittest.TestCase):
         ll.git(self.peer, "commit", "-qm", "other")
         ll.git(self.peer, "push", "-q", "origin", "main")
 
-    def test_credit_only_proposal_counts_one_pr_and_stops_at_ten(self):
+    def test_credit_only_push_counts_one_pr_and_stops_at_ten(self):
         (self.peer / ll.DEFERRED).write_text(json.dumps([KEY]))
         ledger = Path(ll.UPDATES) / (KEY + ".reviews")
         (self.peer / ledger).parent.mkdir(parents=True)
@@ -284,15 +277,13 @@ class GitWorkflow(unittest.TestCase):
             path = session / "draft" / ledger
             for bad in [entry + entry, entry.replace(token, "b" * 32),
                         token + " " + ll.fingerprint(rows[2]["url"]) + "\n", entry + "extra\n"]:
-                path.write_text(previous + bad)
+                path.write_bytes((previous + bad).encode())
                 with self.assertRaises(ValueError):
                     ll.publish(session, audit=True)
-            path.write_text(previous + entry)
+            path.write_bytes((previous + entry).encode())
             ll.publish(session, audit=True)
             ll.publish(session)
-            self.assertTrue(self.prs[0]["draft"])
-            ll.git(self.peer, "fetch", "origin", self.prs[0]["head"])
-            ll.git(self.peer, "merge", "--no-edit", "FETCH_HEAD")
+            ll.git(self.peer, "pull", "--ff-only", "origin", "main")
             self.assertEqual(len(ll.credits((self.peer / ledger).read_text())), 10)
             owners = ll.targets(evidence, ROSTER)
             self.assertFalse(ll.credit_options(self.peer, "HEAD", owners, evidence))
@@ -334,21 +325,17 @@ class GitWorkflow(unittest.TestCase):
             valid = example(self.source).replace(one, one + two)
             for bad in [valid.replace(one + two, two + one), valid.replace(two, one),
                         valid.replace("position_ids", "unrelated"), valid.replace("rotary", "surname")]:
-                path.write_text(bad)
+                path.write_bytes((bad).encode())
                 with self.assertRaises(ValueError):
                     ll.publish(session, audit=True)
-            path.write_text(valid)
+            path.write_bytes((valid).encode())
             scripts = Path(__file__).resolve().parent
             plan = runpy.run_path(str(scripts.parents[1] / "ascend-pr-review/scripts/plan.py"))
             skills = self.peer / "skills"
-            (skills / "learn-lessons/scripts").symlink_to(scripts)
+            shutil.copytree(scripts, skills / "learn-lessons/scripts")
             ll.publish(session, audit=True)
             ll.publish(session)
-            self.assertTrue(self.prs[0]["draft"])
-            head = self.prs[0]["head"]
-            ll.git(self.peer, "fetch", "origin", head)
-            ll.git(self.peer, "merge", "--no-edit", "FETCH_HEAD")
-            ll.git(self.peer, "push", "origin", "main")
+            ll.git(self.peer, "pull", "--ff-only", "origin", "main")
             self.assertIsNone(ll.prepare(self.repo, "12"))
             load = plan["learned_decisions"]
             jobs = {other: [1], KEY: [0]}
@@ -363,7 +350,7 @@ class GitWorkflow(unittest.TestCase):
             (self.peer / ll.update(pair)).write_text(valid + "\n" + newer)
             self.assertEqual(load(jobs, files, skills), [hints[0].replace("rewind", "restore")])
 
-    def test_dirty_divergent_and_moving_base_with_post_retry(self):
+    def test_dirty_divergent_and_moving_base_with_push_retry(self):
         git = ll.git
         (self.repo / "personal").write_text("private")
         git(self.repo, "add", "personal")
@@ -376,41 +363,30 @@ class GitWorkflow(unittest.TestCase):
         self.assertIn("diverged", self.output.getvalue())
         self.edit(session)
         ll.publish(session, audit=True)
-        self.assertFalse(self.prs)
         self.advance("further")
         self.fail_once = True
         with self.assertRaisesRegex(ValueError, "interrupted"):
             ll.publish(session)
+        self.advance("unrelated-before-retry")
         previous_head = git(self.peer, "rev-parse", "HEAD")
-        self.advance("unrelated-between-push-and-pr")
         ll.publish(session)
+        head = git(self.bare, "rev-parse", "main")
         ll.publish(session)
-        self.assertEqual(len(self.prs), 1)
-        self.assertTrue(self.prs[0]["draft"])
-        self.assertEqual(set(self.prs[0]), {"head", "base", "title", "body", "draft", "number", "html_url", "state"})
-        for field in ("title", "body"):
-            self.assertNotRegex(self.prs[0][field], r"[@#]|https?://|r-pr-review")
-        head = self.prs[0]["head"]
+        self.assertEqual(git(self.bare, "rev-parse", "main"), head)
         self.assertNotRegex(git(self.bare, "log", "-1", "--format=%B", head), r"[@#]|https?://")
         self.assertEqual(git(self.bare, "rev-parse", head + "^"), previous_head)
         self.assertEqual(git(self.repo, "status", "--porcelain"), status)
-        self.assertEqual(
-            set(git(self.bare, "diff", "--name-only", "main..." + head).splitlines()),
-            {ll.update(KEY)},
-        )
-        self.assertRegex(head, r"^learn/[0-9a-f]{20}$")
+        self.assertEqual(git(self.bare, "diff", "--name-only", f"{head}^", head), ll.update(KEY))
         self.assertEqual(git(self.bare, "log", "-1", "--format=%an %cn", head), " ".join([ll.IDENTITY]*2))
         self.assertEqual(git(self.bare, "show", head + ":" + ll.update(KEY)), example(self.source).strip())
         self.assertNotRegex(self.output.getvalue(), r"example.invalid|private-person|testperson|github.com|r-pr-review")
-        git(self.peer, "fetch", "origin", head)
-        git(self.peer, "merge", "--no-edit", "FETCH_HEAD")
-        git(self.peer, "push", "origin", "main")
+        git(self.peer, "pull", "--ff-only", "origin", "main")
         self.assertIsNone(ll.prepare(self.repo, "12"))
         self.source += "4"
         second = ll.prepare(self.repo, "12")
         notes = self.edit(second)
         ll.publish(second, audit=True)
-        notes.write_text(example(self.source))
+        notes.write_bytes((example(self.source)).encode())
         with self.assertRaisesRegex(ValueError, "Preserve"):
             ll.publish(second)
 
@@ -423,21 +399,20 @@ class GitWorkflow(unittest.TestCase):
             ll.publish(session)
         bad.unlink()
         notes = self.edit(session)
-        notes.write_text(example(self.source + "4"))
+        notes.write_bytes((example(self.source + "4")).encode())
         with self.assertRaisesRegex(ValueError, "evidence"):
             ll.publish(session)
-        notes.write_text(example(self.source))
+        notes.write_bytes((example(self.source)).encode())
         with self.assertRaisesRegex(ValueError, "audit"):
             ll.publish(session)
         ll.publish(session, audit=True)
-        notes.write_text(example(self.source).replace("rotary", "sparse"))
+        notes.write_bytes((example(self.source).replace("rotary", "sparse")).encode())
         with self.assertRaisesRegex(ValueError, "audit"):
             ll.publish(session)
-        notes.write_text(example(self.source))
+        notes.write_bytes((example(self.source)).encode())
         self.advance(self.path + "/SKILL.md")
         with self.assertRaisesRegex(ValueError, "Remote changed"):
             ll.publish(session)
-        self.assertFalse(self.prs)
         self.assertEqual(ll.git(self.bare, "branch", "--list", "learn/*"), "")
 
     def test_private_edits_blocked(self):
@@ -452,10 +427,9 @@ class GitWorkflow(unittest.TestCase):
             "<user>", "someone\u200b", "testperson-pr-review",
         ]:
             with self.subTest(value=value):
-                notes.write_text(example(self.source).replace("rotary", value))
+                notes.write_bytes((example(self.source).replace("rotary", value)).encode())
                 with self.assertRaises(ValueError):
                     ll.publish(session)
-        self.assertFalse(self.prs)
         self.assertEqual(ll.git(self.bare, "branch", "--list", "learn/*"), "")
 
     def test_stale_source_and_private_session(self):
@@ -466,37 +440,17 @@ class GitWorkflow(unittest.TestCase):
         self.source += "4"
         with self.assertRaisesRegex(ValueError, "Upstream review changed"):
             ll.publish(session)
-        self.assertFalse(self.prs)
         self.assertEqual(ll.git(self.bare, "branch", "--list", "learn/*"), "")
 
-    def test_no_automatic_requests_when_owner_file_appears(self):
+    def test_rejects_unverified_commit_identity_before_push(self):
         session = ll.prepare(self.repo, "12")
         self.edit(session)
         ll.publish(session, audit=True)
-        (self.peer / ".github").mkdir()
-        self.advance(".github/CODEOWNERS")
-        ll.publish(session)
-        self.assertEqual(len(self.prs), 1)
-        self.assertTrue(self.prs[0]["draft"])
-        for key in ("reviewers", "requested_reviewers", "assignees", "labels"):
-            self.assertNotIn(key, self.prs[0])
-
-    def test_retry_rejects_unverified_commit_identity(self):
-        session = ll.prepare(self.repo, "12")
-        self.edit(session)
-        ll.publish(session, audit=True)
-        self.fail_once = True
-        with self.assertRaisesRegex(ValueError, "interrupted"):
-            ll.publish(session)
-        git = ll.git
-        branch = git(self.bare, "branch", "--format=%(refname)", "--list", "learn/*")
-        git(self.peer, "fetch", "origin", branch)
-        # Identical files and title with personal commit metadata must still be rejected.
-        forged = git(self.peer, "commit-tree", "FETCH_HEAD^{tree}", "-p", "main", "-m", ll.TITLE)
-        git(self.peer, "push", "--force", "origin", forged + ":" + branch)
-        with self.assertRaisesRegex(ValueError, "metadata"):
-            ll.publish(session)
-        self.assertFalse(self.prs)
+        previous = ll.git(self.bare, "rev-parse", "main")
+        with patch.object(ll, "IDENTITY", "invalid\nidentity"):
+            with self.assertRaisesRegex(ValueError, "metadata"):
+                ll.publish(session)
+        self.assertEqual(ll.git(self.bare, "rev-parse", "main"), previous)
 
 
 if __name__ == "__main__":

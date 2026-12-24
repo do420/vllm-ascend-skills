@@ -1,4 +1,4 @@
-"""Collect public review evidence, then propose only the reviewed lesson edits."""
+"""Collect public review evidence, then push only the reviewed lesson edits."""
 
 import argparse
 import base64
@@ -26,9 +26,6 @@ UPDATES = "skills/learn-lessons/references/updates"
 DECISIONS = "skills/ascend-pr-review/references/decisions.json"
 FIELDS = ("Trigger", "Inspect", "Failure", "Repair", "Probe", "Control", "Outcome", "Comment")
 TITLE = "Refine review checks and regression controls"
-BODY = (
-    "Use verified evidence for scoped review checks and specialist routing."
-)
 IDENTITY = "Skills Automation"
 EMAIL = "automation" + chr(64) + "skills.invalid"
 
@@ -43,24 +40,22 @@ def require(value, message):
 
 
 def command(*args, cwd=None, stdin=None, env=None):
-    p = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True, text=True, env=env)
+    p = subprocess.run(args, cwd=cwd, input=None if stdin is None else stdin.encode("utf-8"),
+                       capture_output=True, env=env)
     if p.returncode:
         raise Stop("Git or GitHub operation failed. Check access and connectivity privately.")
-    return p.stdout
+    return p.stdout.decode("utf-8").replace("\r\n", "\n")
 
 
 def git(repo, *args, stdin=None):
     return command("git", *args, cwd=repo, stdin=stdin).rstrip("\n")
 
 
-def api(path, pages=False, create=None):
+def api(path, pages=False):
     args = ["gh", "api", "--hostname", "github.com", "repos/" + path]
-    if create:
-        require(path == TARGET + "/pulls", "Writes are limited to the skills repository")
-        args += ["--method", "POST", "--input", "-"]
     if pages:
         args += ["--paginate", "--slurp"]
-    data = json.loads(command(*args, stdin=json.dumps(create) if create else None))
+    data = json.loads(command(*args))
     return [item for page in data for item in page] if pages else data
 
 
@@ -242,21 +237,13 @@ def latest(repo):
     return remote
 
 
-def destination(fork):
-    if not fork:
-        return "do420", "origin"
+def push_main(repo, commit):
     login = json.loads(command("gh", "api", "--hostname", "github.com", "user"))["login"]
-    require(re.fullmatch(r"[A-Za-z0-9-]+", login), "Invalid GitHub login")
-    slug = login + "/" + TARGET.split("/")[1]
-    info = api(slug)
-    require(
-        info.get("fork")
-        and info["parent"]["full_name"].lower() == TARGET
-        and info["full_name"].lower() == slug.lower()
-        and info["permissions"]["push"],
-        "Expected a writable skills fork",
-    )
-    return login, f"https://github.com/{slug}.git"
+    require(login.lower() == TARGET.split("/")[0].lower(), "Use the shared repository owner's GitHub login")
+    verify_origin(repo)
+    git(repo, "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential",
+        "-c", "push.pushOption=", "push", "--no-follow-tags", "--no-signed",
+        "--recurse-submodules=no", f"https://github.com/{TARGET}.git", f"{commit}:refs/heads/main")
 
 
 def update(key):
@@ -431,6 +418,39 @@ def credit_options(repo, ref, owners, evidence):
     return result
 
 
+def session_permissions(session, initialize=False):
+    if os.name != "nt":
+        return session.stat().st_mode & 0o077 == 0
+    # Windows exposes access through ACLs rather than POSIX mode bits.
+    script = r"""
+$ErrorActionPreference = 'Stop'
+$path = $env:ASCEND_LESSONS_SESSION
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl = [IO.Directory]::GetAccessControl($path)
+$allowed = @($user.Value, 'S-1-5-18', 'S-1-5-32-544')
+$kind = [Security.Principal.SecurityIdentifier]
+if ($env:ASCEND_LESSONS_LOCK -eq '1') {
+    $acl.SetAccessRuleProtection($true, $false)
+    foreach ($entry in $acl.GetAccessRules($true, $false, $kind)) {
+        if ($entry.AccessControlType -eq 'Allow' -and $entry.IdentityReference.Value -notin $allowed) {
+            $acl.RemoveAccessRuleSpecific($entry)
+        }
+    }
+    $rule = [Security.AccessControl.FileSystemAccessRule]::new(
+        $user, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
+    $acl.SetAccessRule($rule)
+    [IO.Directory]::SetAccessControl($path, $acl)
+    $acl = [IO.Directory]::GetAccessControl($path)
+}
+$others = $acl.GetAccessRules($true, $true, $kind) | Where-Object {
+    $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -notin $allowed
+}
+if ($acl.GetOwner($kind).Value -eq $user.Value -and -not $others) { 'private' }
+"""
+    env = dict(os.environ, ASCEND_LESSONS_SESSION=str(session), ASCEND_LESSONS_LOCK=str(int(initialize)))
+    return command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script, env=env).strip() == "private"
+
+
 def prepare(repo, n):
     remote = latest(repo)
     evidence = collect(n)
@@ -467,11 +487,12 @@ def prepare(repo, n):
         review["decisions"] = json.loads(read_blob(repo, remote, DECISIONS) or "[]")
         print("Pairs to compare", len(pairs))
     session = Path(tempfile.mkdtemp(prefix="lesson-")).resolve()
+    require(session_permissions(session, initialize=True), "Expected a private session directory")
     (session / "review.json").write_text(json.dumps(review, ensure_ascii=False, indent=2))
     state = dict(repo=str(repo), base=remote, number=n, evidence=evidence_digest(evidence))
     (session / "source.json").write_text(json.dumps(state))
     (session / "candidates.json").write_text(json.dumps(candidates))
-    git(repo, "worktree", "add", "--detach", str(session / "draft"), remote)
+    git(repo, "-c", "core.autocrlf=false", "worktree", "add", "--detach", str(session / "draft"), remote)
     print("Private session token", session.name)
     print("Eligible new records", sum(map(len, candidates.values())))
     return session
@@ -540,7 +561,7 @@ def build_tree(work, remote, blobs):
 
 
 def verify_commit(repo, pushed, remote, blobs, watched):
-    """Check the actual object before pushing, on retry, and again before the POST."""
+    """Check the exact commit before pushing it to shared main."""
     raw = command("git", "cat-file", "commit", pushed, cwd=repo)
     headers, message = raw.split("\n\n", 1)
     signature = re.escape(f"{IDENTITY} <{EMAIL}>") + r" [0-9]+ [+-][0-9]{4}"
@@ -548,23 +569,23 @@ def verify_commit(repo, pushed, remote, blobs, watched):
         r"tree [a-f0-9]+\nparent ([a-f0-9]+)\nauthor " + signature + r"\ncommitter " + signature,
         headers,
     )
-    require(match and message == TITLE + "\n", "Unsafe branch provenance or commit metadata")
+    require(match and message == TITLE + "\n", "Unsafe commit provenance or commit metadata")
     parent = match[1]
-    require(git(repo, "merge-base", parent, remote) == parent, "Unrelated proposal base")
+    require(git(repo, "merge-base", parent, remote) == parent, "Unrelated commit base")
     require(not git(repo, "diff", "--name-only", parent, remote, "--", *watched),
             "Remote changed a reviewed file. Prepare again.")
     paths = set(git(repo, "diff", "--no-renames", "--name-only", "-z", parent, pushed).split("\0")) - {""}
-    require(paths == blobs.keys(), "Unexpected proposal files")
+    require(paths == blobs.keys(), "Unexpected commit files")
     for path, text in blobs.items():
         require(git(repo, "ls-tree", pushed, "--", path).startswith("100644 blob ")
                 and read_blob(repo, pushed, path) == text, "Remote content differs from the audited draft")
 
 
-def submit(repo, session, remote, owners, roster, evidence, fork=False, audit=False):
+def submit(repo, session, remote, owners, roster, evidence, audit=False):
     work = session / "draft"
-    blobs, keys = check(work, owners, roster, evidence)
+    blobs, _ = check(work, owners, roster, evidence)
     if not blobs:
-        print("No substantive updates. No publication.")
+        print("No substantive updates. No push.")
         return
     base = git(work, "rev-parse", "HEAD")
     watched = [*blobs, ROSTER, DEFERRED]
@@ -577,54 +598,35 @@ def submit(repo, session, remote, owners, roster, evidence, fork=False, audit=Fa
             profile_path = f"skills/{profile['name']}/SKILL.md"
             require(git(repo, "ls-tree", remote, "--", profile_path), "Missing target skill")
             watched.append(profile_path)
+    seal = hashlib.sha256(json.dumps(blobs, sort_keys=True).encode()).hexdigest()
+    stamp = session / "audit"
+    if not audit:
+        require(stamp.exists() and stamp.read_text() == seal, "Run the privacy audit on these exact edits first")
+        if all(read_blob(repo, remote, path) == text for path, text in blobs.items()):
+            print("Audited updates already present on shared main.")
+            return
     require(git(repo, "merge-base", base, remote) == base
             and not git(repo, "diff", "--name-only", base, remote, "--", *watched),
             "Remote changed a reviewed file. Preserve this draft, prepare again and reconcile.")
-    seal = hashlib.sha256(json.dumps(blobs, sort_keys=True).encode()).hexdigest()
-    stamp = session / "audit"
     if audit:
         stamp.write_text(seal)
-        print("Privacy checks passed for", len(blobs), "files and", len(keys), "new evidence entries.")
+        print("Privacy checks passed for", len(blobs), "files.")
         return
-    require(stamp.exists() and stamp.read_text() == seal, "Run the privacy audit on these exact edits first")
-    key = hashlib.sha256("\n".join(keys).encode()).hexdigest()[:20]
-    branch = f"learn/{key}"
-    ref = "refs/heads/" + branch
-    login, push_to = destination(fork)
-    head = f"{login}:{branch}" if fork else branch
-    existing = api(f"{TARGET}/pulls?state=all&base=main&head={login}%3Alearn%2F{key}")
-    verify_origin(repo)
-    live = git(repo, "ls-remote", push_to, ref)
-    if existing and not live:
-        print("Earlier proposal, branch no longer available. Inspect privately before retrying.")
-        return
-    if live:
-        git(repo, "fetch", "--no-tags", push_to, ref)
-        pushed = git(repo, "rev-parse", "FETCH_HEAD")
-    else:
-        tree = build_tree(work, remote, blobs)
-        env = dict(os.environ, GIT_AUTHOR_NAME=IDENTITY, GIT_AUTHOR_EMAIL=EMAIL,
-                   GIT_COMMITTER_NAME=IDENTITY, GIT_COMMITTER_EMAIL=EMAIL)
-        pushed = command("git", "commit-tree", tree, "-p", remote, "-m", TITLE, cwd=work, env=env).strip()
-    verify_commit(repo, pushed, remote, blobs, watched)
-    if not live:
-        git(repo, "-c", "push.pushOption=", "push", "--no-follow-tags", "--no-signed",
-            "--recurse-submodules=no", push_to, f"{pushed}:{ref}")
-    require(git(repo, "ls-remote", push_to, ref) == f"{pushed}\t{ref}",
-            "Proposal branch moved. Inspect privately.")
-    if existing:
-        print("Existing proposal. No duplicate created.")
-        return
-    latest_main = git(repo, "ls-remote", "origin", "refs/heads/main")
-    require(latest_main == f"{remote}\trefs/heads/main", "Shared main moved. Retry from the same session.")
-    verify_commit(repo, pushed, remote, blobs, watched)
-    # Keep the proposal a draft even if ownership rules change during creation.
-    payload = dict(head=head, base="main", title=TITLE, body=BODY, draft=True)
-    created = api(TARGET + "/pulls", create=payload)
-    print("Opened draft skills proposal", int(created["number"]))
+    tree = build_tree(work, remote, blobs)
+    env = dict(os.environ, GIT_AUTHOR_NAME=IDENTITY, GIT_AUTHOR_EMAIL=EMAIL,
+               GIT_COMMITTER_NAME=IDENTITY, GIT_COMMITTER_EMAIL=EMAIL)
+    commit = command("git", "commit-tree", tree, "-p", remote, "-m", TITLE, cwd=work, env=env).strip()
+    verify_commit(repo, commit, remote, blobs, watched)
+    require(git(repo, "ls-remote", "origin", "refs/heads/main") == f"{remote}\trefs/heads/main",
+            "Shared main moved. Retry from the same session.")
+    push_main(repo, commit)
+    git(repo, "fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
+    require(git(repo, "merge-base", commit, "refs/remotes/origin/main") == commit,
+            "Could not verify the commit on shared main")
+    print("Pushed audited updates to shared main", commit[:12])
 
 
-def publish(session, fork=False, audit=False):
+def publish(session, audit=False):
     state = json.loads((session / "source.json").read_text())
     repo = Path(state["repo"]).resolve()
     n = state["number"]
@@ -643,7 +645,7 @@ def publish(session, fork=False, audit=False):
     require(state["evidence"] == evidence_digest(evidence),
             "Upstream review changed. Prepare again against the new evidence.")
     roster = json.loads(git(repo, "show", remote + ":" + ROSTER))
-    submit(repo, session, remote, targets(evidence, roster), roster, evidence, fork, audit)
+    submit(repo, session, remote, targets(evidence, roster), roster, evidence, audit)
 
 
 class Parser(argparse.ArgumentParser):
@@ -664,8 +666,6 @@ def main():
     for action in ("audit", "publish"):
         last = sub.add_parser(action)
         last.add_argument("session")
-        if action == "publish":
-            last.add_argument("--fork", action="store_true", help="Use an existing writable fork")
     args = parser.parse_args()
     if args.action == "prepare":
         m = ISSUE.fullmatch(args.pr)
@@ -674,9 +674,9 @@ def main():
     else:
         require(re.fullmatch(r"lesson-[a-z0-9_]{8}", args.session), "Use the private session token")
         session = Path(tempfile.gettempdir()).resolve() / args.session
-        require(session.resolve() == session and session.stat().st_mode & 0o077 == 0,
+        require(session.resolve() == session and session_permissions(session),
                 "Expected a private session directory")
-        publish(session, getattr(args, "fork", False), audit=args.action == "audit")
+        publish(session, audit=args.action == "audit")
 
 
 if __name__ == "__main__":
